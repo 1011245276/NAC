@@ -161,7 +161,7 @@ def check_stop_rules(results):
     for unit, r in results.items():
         if r["per_dataset"]:
             eps, step, tag = unit.split("/")
-            means[(float(eps[3:]), float(step[4:]), tag)] = r["summary"][1]
+            means[(float(eps[3:]), float(step[5:]), tag)] = r["summary"][1]
 
     # S2: undefended accuracy per unit (five-dataset mean of adv) > 10%
     for unit, r in results.items():
@@ -180,7 +180,7 @@ def check_stop_rules(results):
         if not r["summary"]:
             continue
         eps, step, tag = unit.split("/")
-        key = (float(eps[3:]), float(step[4:]), tag)
+        key = (float(eps[3:]), float(step[5:]), tag)
         anchor = ANCHORS.get((key[0], key[1]), {}).get(tag)
         if anchor is not None:
             dev = r["summary"][1] - anchor
