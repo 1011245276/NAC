@@ -1,0 +1,31 @@
+[2026-11-07 08:57:48] === W3 launch: 4 commands, doc x alpha{eps,eps/4} x eps{1,2}/255, cifar10+DTD, seed 0 ===
+[2026-11-07 08:57:48] --- command 1/4 [eps1.0/alpha1.0/doc] ---
+[2026-11-07 08:57:48] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 DTD --test_attack_type pgd --test_eps 1.0 --test_numsteps 10 --test_stepsize 1.0 --method null_patch --root ./data --dataset cifar10 --seed 0 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack doc --outdir ./results/phase1/2ds_doc_eps1.0_step1.0_seed0
+[2026-11-07 09:05:44]   stdout| [DTD/doc]: 100%|██████████| 30/30 [01:37<00:00,  3.24s/it]
+[2026-11-07 09:05:44]   stdout| DTD: clean=40.53 | adv=2.66 | adv+doc=25.27 | gain=22.61
+[2026-11-07 09:05:44]   stdout| SUMMARY: avg adv=1.61 | avg def=19.77 | avg gain=18.16
+[2026-11-07 09:05:44] rc=0 elapsed=7.9 min
+[2026-11-07 09:05:44] S4 OK: SUMMARY avg def=19.77 | per-dataset def=cifar10:14.28,DTD:25.27
+[2026-11-07 09:05:44] --- command 2/4 [eps1.0/alpha0.25/doc] ---
+[2026-11-07 09:05:44] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 DTD --test_attack_type pgd --test_eps 1.0 --test_numsteps 10 --test_stepsize 0.25 --method null_patch --root ./data --dataset cifar10 --seed 0 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack doc --outdir ./results/phase1/2ds_doc_eps1.0_step0.25_seed0
+[2026-11-07 09:13:45]   stdout| [DTD/doc]: 100%|██████████| 30/30 [01:37<00:00,  3.24s/it]
+[2026-11-07 09:13:45]   stdout| DTD: clean=40.53 | adv=1.06 | adv+doc=8.40 | gain=7.34
+[2026-11-07 09:13:45]   stdout| SUMMARY: avg adv=0.63 | avg def=4.71 | avg gain=4.09
+[2026-11-07 09:13:45] rc=0 elapsed=8.0 min
+[2026-11-07 09:13:45] S4 OK: SUMMARY avg def=4.71 | per-dataset def=cifar10:1.02,DTD:8.40
+[2026-11-07 09:13:45] --- command 3/4 [eps2.0/alpha2.0/doc] ---
+[2026-11-07 09:13:45] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 DTD --test_attack_type pgd --test_eps 2.0 --test_numsteps 10 --test_stepsize 2.0 --method null_patch --root ./data --dataset cifar10 --seed 0 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack doc --outdir ./results/phase1/2ds_doc_eps2.0_step2.0_seed0
+[2026-11-07 09:21:42]   stdout| [DTD/doc]: 100%|██████████| 30/30 [01:36<00:00,  3.23s/it]
+[2026-11-07 09:21:42]   stdout| DTD: clean=40.53 | adv=0.69 | adv+doc=11.76 | gain=11.06
+[2026-11-07 09:21:42]   stdout| SUMMARY: avg adv=0.50 | avg def=17.26 | avg gain=16.76
+[2026-11-07 09:21:42] rc=0 elapsed=8.0 min
+[2026-11-07 09:21:42] S4 OK: SUMMARY avg def=17.26 | per-dataset def=cifar10:22.77,DTD:11.76
+[2026-11-07 09:21:42] --- command 4/4 [eps2.0/alpha0.5/doc] ---
+[2026-11-07 09:21:42] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 DTD --test_attack_type pgd --test_eps 2.0 --test_numsteps 10 --test_stepsize 0.5 --method null_patch --root ./data --dataset cifar10 --seed 0 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack doc --outdir ./results/phase1/2ds_doc_eps2.0_step0.5_seed0
+[2026-11-07 09:29:38]   stdout| [DTD/doc]: 100%|██████████| 30/30 [01:37<00:00,  3.23s/it]
+[2026-11-07 09:29:38]   stdout| DTD: clean=40.53 | adv=0.27 | adv+doc=9.89 | gain=9.63
+[2026-11-07 09:29:38]   stdout| SUMMARY: avg adv=0.13 | avg def=8.38 | avg gain=8.25
+[2026-11-07 09:29:38] rc=0 elapsed=7.9 min
+[2026-11-07 09:29:38] S4 OK: SUMMARY avg def=8.38 | per-dataset def=cifar10:6.87,DTD:9.89
+[2026-11-07 09:29:38] verdict written: F:\codex\NAC\nac_project\results\phase1\wave3_verdict.json
+[2026-11-07 09:29:38] W3 done. H3 (DOC cross-gating transfer) decided at analysis phase.

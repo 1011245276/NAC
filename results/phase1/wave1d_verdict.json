@@ -1,0 +1,142 @@
+{
+  "units": {
+    "eps4.0/alpha4.0/ttc": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\c10_eps4.0_step4.0_seed0\\pgd_eps_4.0\\ttc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.26,
+          "def": 14.82,
+          "gain": 14.56
+        }
+      },
+      "summary": [
+        0.26,
+        14.82,
+        14.56
+      ],
+      "s4_pass": true
+    },
+    "eps4.0/alpha4.0/nac_m0.9": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\c10_eps4.0_step4.0_seed0\\pgd_eps_4.0\\nac_m0.9",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.26,
+          "def": 18.75,
+          "gain": 18.49
+        }
+      },
+      "summary": [
+        0.26,
+        18.75,
+        18.49
+      ],
+      "s4_pass": true
+    },
+    "eps4.0/alpha2.0/ttc": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\c10_eps4.0_step2.0_seed0\\pgd_eps_4.0\\ttc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.0,
+          "def": 6.7,
+          "gain": 6.7
+        }
+      },
+      "summary": [
+        0.0,
+        6.7,
+        6.7
+      ],
+      "s4_pass": true
+    },
+    "eps4.0/alpha2.0/nac_m0.9": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\c10_eps4.0_step2.0_seed0\\pgd_eps_4.0\\nac_m0.9",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.0,
+          "def": 12.95,
+          "gain": 12.95
+        }
+      },
+      "summary": [
+        0.0,
+        12.95,
+        12.95
+      ],
+      "s4_pass": true
+    },
+    "eps4.0/alpha0.4/ttc": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\c10_eps4.0_step0.4_seed0\\pgd_eps_4.0\\ttc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.0,
+          "def": 21.51,
+          "gain": 21.51
+        }
+      },
+      "summary": [
+        0.0,
+        21.51,
+        21.51
+      ],
+      "s4_pass": true
+    },
+    "eps4.0/alpha0.4/nac_m0.9": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\c10_eps4.0_step0.4_seed0\\pgd_eps_4.0\\nac_m0.9",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.0,
+          "def": 30.24,
+          "gain": 30.24
+        }
+      },
+      "summary": [
+        0.0,
+        30.24,
+        30.24
+      ],
+      "s4_pass": true
+    }
+  },
+  "s2": [],
+  "direction": [
+    {
+      "tag": "ttc",
+      "defs_by_alpha": [
+        14.82,
+        6.7,
+        21.51
+      ],
+      "advs": [
+        0.26,
+        0.0,
+        0.0
+      ],
+      "non_monotonic": true,
+      "undefended_le_1": true,
+      "pass": true
+    },
+    {
+      "tag": "nac_m0.9",
+      "defs_by_alpha": [
+        18.75,
+        12.95,
+        30.24
+      ],
+      "advs": [
+        0.26,
+        0.0,
+        0.0
+      ],
+      "non_monotonic": true,
+      "undefended_le_1": true,
+      "pass": true
+    }
+  ],
+  "stop_triggered": false
+}

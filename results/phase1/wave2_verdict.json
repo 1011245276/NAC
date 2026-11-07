@@ -1,0 +1,384 @@
+{
+  "units": {
+    "eps1.0/alpha0.25/ttc_seed1": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\eps1.0_step0.25_seed1\\pgd_eps_1.0\\ttc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.21,
+          "def": 1.87,
+          "gain": 1.66
+        },
+        "cifar100": {
+          "clean": 57.16,
+          "adv": 0.01,
+          "def": 1.16,
+          "gain": 1.15
+        },
+        "STL10": {
+          "clean": 96.4,
+          "adv": 6.28,
+          "def": 22.7,
+          "gain": 16.42
+        },
+        "flowers102": {
+          "clean": 65.41,
+          "adv": 0.24,
+          "def": 18.56,
+          "gain": 18.31
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 1.22,
+          "def": 12.82,
+          "gain": 11.6
+        }
+      },
+      "summary": [
+        1.59,
+        11.42,
+        9.83
+      ],
+      "s4_pass": true
+    },
+    "eps1.0/alpha0.25/nac_m0.9_seed1": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\eps1.0_step0.25_seed1\\pgd_eps_1.0\\nac_m0.9",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.21,
+          "def": 1.84,
+          "gain": 1.63
+        },
+        "cifar100": {
+          "clean": 57.16,
+          "adv": 0.01,
+          "def": 1.17,
+          "gain": 1.16
+        },
+        "STL10": {
+          "clean": 96.4,
+          "adv": 6.28,
+          "def": 22.82,
+          "gain": 16.55
+        },
+        "flowers102": {
+          "clean": 65.41,
+          "adv": 0.24,
+          "def": 20.2,
+          "gain": 19.95
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 1.22,
+          "def": 13.35,
+          "gain": 12.13
+        }
+      },
+      "summary": [
+        1.59,
+        11.88,
+        10.28
+      ],
+      "s4_pass": true
+    },
+    "eps1.0/alpha0.25/ttc_seed2": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\eps1.0_step0.25_seed2\\pgd_eps_1.0\\ttc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.24,
+          "def": 1.78,
+          "gain": 1.54
+        },
+        "cifar100": {
+          "clean": 57.16,
+          "adv": 0.01,
+          "def": 1.04,
+          "gain": 1.03
+        },
+        "STL10": {
+          "clean": 96.4,
+          "adv": 6.1,
+          "def": 22.88,
+          "gain": 16.77
+        },
+        "flowers102": {
+          "clean": 65.41,
+          "adv": 0.29,
+          "def": 18.91,
+          "gain": 18.62
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 1.01,
+          "def": 12.34,
+          "gain": 11.33
+        }
+      },
+      "summary": [
+        1.53,
+        11.39,
+        9.86
+      ],
+      "s4_pass": true
+    },
+    "eps1.0/alpha0.25/nac_m0.9_seed2": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\eps1.0_step0.25_seed2\\pgd_eps_1.0\\nac_m0.9",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.24,
+          "def": 1.82,
+          "gain": 1.58
+        },
+        "cifar100": {
+          "clean": 57.16,
+          "adv": 0.01,
+          "def": 1.08,
+          "gain": 1.07
+        },
+        "STL10": {
+          "clean": 96.4,
+          "adv": 6.1,
+          "def": 23.04,
+          "gain": 16.94
+        },
+        "flowers102": {
+          "clean": 65.41,
+          "adv": 0.29,
+          "def": 20.21,
+          "gain": 19.92
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 1.01,
+          "def": 13.62,
+          "gain": 12.61
+        }
+      },
+      "summary": [
+        1.53,
+        11.95,
+        10.42
+      ],
+      "s4_pass": true
+    },
+    "eps2.0/alpha0.5/ttc_seed1": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\eps2.0_step0.5_seed1\\pgd_eps_2.0\\ttc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.0,
+          "def": 22.09,
+          "gain": 22.09
+        },
+        "cifar100": {
+          "clean": 57.16,
+          "adv": 0.0,
+          "def": 8.88,
+          "gain": 8.88
+        },
+        "STL10": {
+          "clean": 96.4,
+          "adv": 0.62,
+          "def": 52.8,
+          "gain": 52.17
+        },
+        "flowers102": {
+          "clean": 65.41,
+          "adv": 0.0,
+          "def": 17.27,
+          "gain": 17.27
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 0.21,
+          "def": 14.26,
+          "gain": 14.04
+        }
+      },
+      "summary": [
+        0.17,
+        23.06,
+        22.89
+      ],
+      "s4_pass": true
+    },
+    "eps2.0/alpha0.5/nac_m0.9_seed1": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\eps2.0_step0.5_seed1\\pgd_eps_2.0\\nac_m0.9",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.0,
+          "def": 27.87,
+          "gain": 27.87
+        },
+        "cifar100": {
+          "clean": 57.16,
+          "adv": 0.0,
+          "def": 12.22,
+          "gain": 12.22
+        },
+        "STL10": {
+          "clean": 96.4,
+          "adv": 0.62,
+          "def": 59.56,
+          "gain": 58.94
+        },
+        "flowers102": {
+          "clean": 65.41,
+          "adv": 0.0,
+          "def": 28.51,
+          "gain": 28.51
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 0.21,
+          "def": 19.41,
+          "gain": 19.2
+        }
+      },
+      "summary": [
+        0.17,
+        29.52,
+        29.35
+      ],
+      "s4_pass": true
+    },
+    "eps2.0/alpha0.5/ttc_seed2": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\eps2.0_step0.5_seed2\\pgd_eps_2.0\\ttc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.01,
+          "def": 21.95,
+          "gain": 21.94
+        },
+        "cifar100": {
+          "clean": 57.16,
+          "adv": 0.0,
+          "def": 8.77,
+          "gain": 8.77
+        },
+        "STL10": {
+          "clean": 96.4,
+          "adv": 0.62,
+          "def": 53.11,
+          "gain": 52.49
+        },
+        "flowers102": {
+          "clean": 65.41,
+          "adv": 0.0,
+          "def": 17.81,
+          "gain": 17.81
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 0.27,
+          "def": 14.68,
+          "gain": 14.41
+        }
+      },
+      "summary": [
+        0.18,
+        23.26,
+        23.08
+      ],
+      "s4_pass": true
+    },
+    "eps2.0/alpha0.5/nac_m0.9_seed2": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\eps2.0_step0.5_seed2\\pgd_eps_2.0\\nac_m0.9",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.01,
+          "def": 28.08,
+          "gain": 28.07
+        },
+        "cifar100": {
+          "clean": 57.16,
+          "adv": 0.0,
+          "def": 11.93,
+          "gain": 11.93
+        },
+        "STL10": {
+          "clean": 96.4,
+          "adv": 0.62,
+          "def": 59.61,
+          "gain": 58.99
+        },
+        "flowers102": {
+          "clean": 65.41,
+          "adv": 0.0,
+          "def": 28.48,
+          "gain": 28.48
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 0.27,
+          "def": 19.2,
+          "gain": 18.94
+        }
+      },
+      "summary": [
+        0.18,
+        29.46,
+        29.28
+      ],
+      "s4_pass": true
+    }
+  },
+  "s1": [
+    {
+      "unit": "eps1.0/alpha0.25/ttc_seed1",
+      "def_step_quarter": 11.42,
+      "def_eps_seed0": 37.34,
+      "reversed": false
+    },
+    {
+      "unit": "eps1.0/alpha0.25/nac_m0.9_seed1",
+      "def_step_quarter": 11.88,
+      "def_eps_seed0": 40.94,
+      "reversed": false
+    },
+    {
+      "unit": "eps1.0/alpha0.25/ttc_seed2",
+      "def_step_quarter": 11.39,
+      "def_eps_seed0": 37.34,
+      "reversed": false
+    },
+    {
+      "unit": "eps1.0/alpha0.25/nac_m0.9_seed2",
+      "def_step_quarter": 11.95,
+      "def_eps_seed0": 40.94,
+      "reversed": false
+    },
+    {
+      "unit": "eps2.0/alpha0.5/ttc_seed1",
+      "def_step_quarter": 23.06,
+      "def_eps_seed0": 24.95,
+      "reversed": false
+    },
+    {
+      "unit": "eps2.0/alpha0.5/nac_m0.9_seed1",
+      "def_step_quarter": 29.52,
+      "def_eps_seed0": 31.39,
+      "reversed": false
+    },
+    {
+      "unit": "eps2.0/alpha0.5/ttc_seed2",
+      "def_step_quarter": 23.26,
+      "def_eps_seed0": 24.95,
+      "reversed": false
+    },
+    {
+      "unit": "eps2.0/alpha0.5/nac_m0.9_seed2",
+      "def_step_quarter": 29.46,
+      "def_eps_seed0": 31.39,
+      "reversed": false
+    }
+  ],
+  "s2": [],
+  "stop_triggered": false
+}

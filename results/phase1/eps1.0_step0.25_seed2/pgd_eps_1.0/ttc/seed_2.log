@@ -1,0 +1,10 @@
+2026-11-07 06:20:41,580 - INFO - NAC Fair: method=ttc momentum=0.9 seed=2
+2026-11-07 06:20:41,580 - INFO - Namespace(evaluate=True, batch_size=64, num_workers=0, cache='./cache', test_set=['cifar10', 'cifar100', 'STL10', 'flowers102', 'DTD'], test_attack_type='pgd', aa_attacks='subset', test_max_batches=0, test_eps=0.00392156862745098, test_numsteps=10, test_stepsize=0.000980392156862745, model='clip', arch='vit_b32', method='null_patch', name='', prompt_size=30, add_prompt_size=0, root='./data', dataset='cifar10', image_size=224, seed=2, num_seeds=1, victim_resume=None, outdir='./results/phase1/eps1.0_step0.25_seed2', tau_thres=0.2, beta=2.0, ttc_eps=0.01568627450980392, ttc_numsteps=2, ttc_stepsize=0.00392156862745098, counterattack='ttc', mac_eps=0.03137254901960784, mac_numsteps=4, mac_num_views=2, mac_tau_thres=0.7, mac_tau_temp=0.01, mac_official_mirror=False, prompt_template=None, prompt_texts_file=None, nac_momentum=0.9, nac_clamp_lookahead=False, deterministic_batch_seed=False, DOC_eps=4.0, DOC_numsteps=2, DOC_stepsize=1.0, learnable_tau=0.155, temperature=75.0, imagenet_root='./data\\imagenet-100\\imagenet_folder', tinyimagenet_root='./data\\tiny-imagenet-200\\tiny-imagenet-200', current_seed=2)
+2026-11-07 06:20:47,890 - INFO - Counterattack: ttc | Attack: pgd
+2026-11-07 06:20:47,891 - INFO - tau_thres=0.2 beta=2.0
+2026-11-07 06:26:47,454 - INFO - cifar10: clean=85.07 | adv=0.24 | adv+ttc=1.78 | gain=1.54
+2026-11-07 06:33:32,224 - INFO - cifar100: clean=57.16 | adv=0.01 | adv+ttc=1.04 | gain=1.03
+2026-11-07 06:38:39,685 - INFO - STL10: clean=96.40 | adv=6.10 | adv+ttc=22.88 | gain=16.77
+2026-11-07 06:44:41,340 - INFO - flowers102: clean=65.41 | adv=0.29 | adv+ttc=18.91 | gain=18.62
+2026-11-07 06:46:18,153 - INFO - DTD: clean=40.53 | adv=1.01 | adv+ttc=12.34 | gain=11.33
+2026-11-07 06:46:18,153 - INFO - SUMMARY: avg adv=1.53 | avg def=11.39 | avg gain=9.86

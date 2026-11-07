@@ -1,0 +1,98 @@
+{
+  "units": {
+    "eps1.0/alpha1.0/doc": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\2ds_doc_eps1.0_step1.0_seed0\\pgd_eps_1.0\\doc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.57,
+          "def": 14.28,
+          "gain": 13.71
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 2.66,
+          "def": 25.27,
+          "gain": 22.61
+        }
+      },
+      "summary": [
+        1.61,
+        19.77,
+        18.16
+      ],
+      "s4_pass": true
+    },
+    "eps1.0/alpha0.25/doc": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\2ds_doc_eps1.0_step0.25_seed0\\pgd_eps_1.0\\doc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.19,
+          "def": 1.02,
+          "gain": 0.83
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 1.06,
+          "def": 8.4,
+          "gain": 7.34
+        }
+      },
+      "summary": [
+        0.63,
+        4.71,
+        4.09
+      ],
+      "s4_pass": true
+    },
+    "eps2.0/alpha2.0/doc": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\2ds_doc_eps2.0_step2.0_seed0\\pgd_eps_2.0\\doc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.31,
+          "def": 22.77,
+          "gain": 22.46
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 0.69,
+          "def": 11.76,
+          "gain": 11.06
+        }
+      },
+      "summary": [
+        0.5,
+        17.26,
+        16.76
+      ],
+      "s4_pass": true
+    },
+    "eps2.0/alpha0.5/doc": {
+      "outdir": "F:\\codex\\NAC\\nac_project\\results\\phase1\\2ds_doc_eps2.0_step0.5_seed0\\pgd_eps_2.0\\doc",
+      "per_dataset": {
+        "cifar10": {
+          "clean": 85.07,
+          "adv": 0.0,
+          "def": 6.87,
+          "gain": 6.87
+        },
+        "DTD": {
+          "clean": 40.53,
+          "adv": 0.27,
+          "def": 9.89,
+          "gain": 9.63
+        }
+      },
+      "summary": [
+        0.13,
+        8.38,
+        8.25
+      ],
+      "s4_pass": true
+    }
+  },
+  "s2": [],
+  "stop_triggered": false
+}

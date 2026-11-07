@@ -1,0 +1,59 @@
+[2026-11-07 05:28:53] === W2 launch: 8 commands, {ttc,nac} x alpha=eps/4 x eps{1,2}/255 x seeds{1,2}, 5 datasets ===
+[2026-11-07 05:28:53] --- command 1/8 [eps1.0/alpha0.25/ttc_seed1] ---
+[2026-11-07 05:28:53] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 cifar100 STL10 flowers102 DTD --test_attack_type pgd --test_eps 1.0 --test_numsteps 10 --test_stepsize 0.25 --method null_patch --root ./data --dataset cifar10 --seed 1 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack ttc --outdir ./results/phase1/eps1.0_step0.25_seed1
+[2026-11-07 05:54:40]   stdout| [DTD/ttc]: 100%|██████████| 30/30 [01:36<00:00,  3.22s/it]
+[2026-11-07 05:54:40]   stdout| DTD: clean=40.53 | adv=1.22 | adv+ttc=12.82 | gain=11.60
+[2026-11-07 05:54:40]   stdout| SUMMARY: avg adv=1.59 | avg def=11.42 | avg gain=9.83
+[2026-11-07 05:54:40] rc=0 elapsed=25.8 min
+[2026-11-07 05:54:40] S4 OK: SUMMARY avg def=11.42 | per-dataset def=cifar10:1.87,cifar100:1.16,STL10:22.70,flowers102:18.56,DTD:12.82
+[2026-11-07 05:54:40] --- command 2/8 [eps1.0/alpha0.25/nac_m0.9_seed1] ---
+[2026-11-07 05:54:40] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 cifar100 STL10 flowers102 DTD --test_attack_type pgd --test_eps 1.0 --test_numsteps 10 --test_stepsize 0.25 --method null_patch --root ./data --dataset cifar10 --seed 1 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack nac --outdir ./results/phase1/eps1.0_step0.25_seed1
+[2026-11-07 06:20:30]   stdout| [DTD/nac_m0.9]: 100%|██████████| 30/30 [01:37<00:00,  3.26s/it]
+[2026-11-07 06:20:30]   stdout| DTD: clean=40.53 | adv=1.22 | adv+nac_m0.9=13.35 | gain=12.13
+[2026-11-07 06:20:30]   stdout| SUMMARY: avg adv=1.59 | avg def=11.88 | avg gain=10.28
+[2026-11-07 06:20:30] rc=0 elapsed=25.8 min
+[2026-11-07 06:20:30] S4 OK: SUMMARY avg def=11.88 | per-dataset def=cifar10:1.84,cifar100:1.17,STL10:22.82,flowers102:20.20,DTD:13.35
+[2026-11-07 06:20:30] --- command 3/8 [eps1.0/alpha0.25/ttc_seed2] ---
+[2026-11-07 06:20:30] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 cifar100 STL10 flowers102 DTD --test_attack_type pgd --test_eps 1.0 --test_numsteps 10 --test_stepsize 0.25 --method null_patch --root ./data --dataset cifar10 --seed 2 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack ttc --outdir ./results/phase1/eps1.0_step0.25_seed2
+[2026-11-07 06:46:19]   stdout| [DTD/ttc]: 100%|██████████| 30/30 [01:36<00:00,  3.23s/it]
+[2026-11-07 06:46:19]   stdout| DTD: clean=40.53 | adv=1.01 | adv+ttc=12.34 | gain=11.33
+[2026-11-07 06:46:19]   stdout| SUMMARY: avg adv=1.53 | avg def=11.39 | avg gain=9.86
+[2026-11-07 06:46:19] rc=0 elapsed=25.8 min
+[2026-11-07 06:46:19] S4 OK: SUMMARY avg def=11.39 | per-dataset def=cifar10:1.78,cifar100:1.04,STL10:22.88,flowers102:18.91,DTD:12.34
+[2026-11-07 06:46:19] --- command 4/8 [eps1.0/alpha0.25/nac_m0.9_seed2] ---
+[2026-11-07 06:46:19] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 cifar100 STL10 flowers102 DTD --test_attack_type pgd --test_eps 1.0 --test_numsteps 10 --test_stepsize 0.25 --method null_patch --root ./data --dataset cifar10 --seed 2 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack nac --outdir ./results/phase1/eps1.0_step0.25_seed2
+[2026-11-07 07:14:20]   stdout| [DTD/nac_m0.9]: 100%|██████████| 30/30 [02:03<00:00,  4.10s/it]
+[2026-11-07 07:14:20]   stdout| DTD: clean=40.53 | adv=1.01 | adv+nac_m0.9=13.62 | gain=12.61
+[2026-11-07 07:14:20]   stdout| SUMMARY: avg adv=1.53 | avg def=11.95 | avg gain=10.42
+[2026-11-07 07:14:20] rc=0 elapsed=28.0 min
+[2026-11-07 07:14:20] S4 OK: SUMMARY avg def=11.95 | per-dataset def=cifar10:1.82,cifar100:1.08,STL10:23.04,flowers102:20.21,DTD:13.62
+[2026-11-07 07:14:20] --- command 5/8 [eps2.0/alpha0.5/ttc_seed1] ---
+[2026-11-07 07:14:20] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 cifar100 STL10 flowers102 DTD --test_attack_type pgd --test_eps 2.0 --test_numsteps 10 --test_stepsize 0.5 --method null_patch --root ./data --dataset cifar10 --seed 1 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack ttc --outdir ./results/phase1/eps2.0_step0.5_seed1
+[2026-11-07 07:40:32]   stdout| [DTD/ttc]: 100%|██████████| 30/30 [01:36<00:00,  3.20s/it]
+[2026-11-07 07:40:32]   stdout| DTD: clean=40.53 | adv=0.21 | adv+ttc=14.26 | gain=14.04
+[2026-11-07 07:40:32]   stdout| SUMMARY: avg adv=0.17 | avg def=23.06 | avg gain=22.89
+[2026-11-07 07:40:32] rc=0 elapsed=26.2 min
+[2026-11-07 07:40:32] S4 OK: SUMMARY avg def=23.06 | per-dataset def=cifar10:22.09,cifar100:8.88,STL10:52.80,flowers102:17.27,DTD:14.26
+[2026-11-07 07:40:32] --- command 6/8 [eps2.0/alpha0.5/nac_m0.9_seed1] ---
+[2026-11-07 07:40:32] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 cifar100 STL10 flowers102 DTD --test_attack_type pgd --test_eps 2.0 --test_numsteps 10 --test_stepsize 0.5 --method null_patch --root ./data --dataset cifar10 --seed 1 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack nac --outdir ./results/phase1/eps2.0_step0.5_seed1
+[2026-11-07 08:06:13]   stdout| [DTD/nac_m0.9]: 100%|██████████| 30/30 [01:34<00:00,  3.14s/it]
+[2026-11-07 08:06:13]   stdout| DTD: clean=40.53 | adv=0.21 | adv+nac_m0.9=19.41 | gain=19.20
+[2026-11-07 08:06:13]   stdout| SUMMARY: avg adv=0.17 | avg def=29.52 | avg gain=29.35
+[2026-11-07 08:06:13] rc=0 elapsed=25.7 min
+[2026-11-07 08:06:13] S4 OK: SUMMARY avg def=29.52 | per-dataset def=cifar10:27.87,cifar100:12.22,STL10:59.56,flowers102:28.51,DTD:19.41
+[2026-11-07 08:06:13] --- command 7/8 [eps2.0/alpha0.5/ttc_seed2] ---
+[2026-11-07 08:06:13] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 cifar100 STL10 flowers102 DTD --test_attack_type pgd --test_eps 2.0 --test_numsteps 10 --test_stepsize 0.5 --method null_patch --root ./data --dataset cifar10 --seed 2 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack ttc --outdir ./results/phase1/eps2.0_step0.5_seed2
+[2026-11-07 08:31:59]   stdout| [DTD/ttc]: 100%|██████████| 30/30 [01:36<00:00,  3.22s/it]
+[2026-11-07 08:31:59]   stdout| DTD: clean=40.53 | adv=0.27 | adv+ttc=14.68 | gain=14.41
+[2026-11-07 08:31:59]   stdout| SUMMARY: avg adv=0.18 | avg def=23.26 | avg gain=23.08
+[2026-11-07 08:31:59] rc=0 elapsed=25.8 min
+[2026-11-07 08:31:59] S4 OK: SUMMARY avg def=23.26 | per-dataset def=cifar10:21.95,cifar100:8.77,STL10:53.11,flowers102:17.81,DTD:14.68
+[2026-11-07 08:31:59] --- command 8/8 [eps2.0/alpha0.5/nac_m0.9_seed2] ---
+[2026-11-07 08:31:59] RUN: python nac_fair_experiment.py --evaluate True --batch_size 64 --num_workers 0 --test_set cifar10 cifar100 STL10 flowers102 DTD --test_attack_type pgd --test_eps 2.0 --test_numsteps 10 --test_stepsize 0.5 --method null_patch --root ./data --dataset cifar10 --seed 2 --num_seeds 1 --tau_thres 0.2 --beta 2.0 --ttc_eps 4.0 --ttc_numsteps 2 --ttc_stepsize 1.0 --counterattack nac --outdir ./results/phase1/eps2.0_step0.5_seed2
+[2026-11-07 08:57:48]   stdout| [DTD/nac_m0.9]: 100%|██████████| 30/30 [01:37<00:00,  3.25s/it]
+[2026-11-07 08:57:48]   stdout| DTD: clean=40.53 | adv=0.27 | adv+nac_m0.9=19.20 | gain=18.94
+[2026-11-07 08:57:48]   stdout| SUMMARY: avg adv=0.18 | avg def=29.46 | avg gain=29.28
+[2026-11-07 08:57:48] rc=0 elapsed=25.8 min
+[2026-11-07 08:57:48] S4 OK: SUMMARY avg def=29.46 | per-dataset def=cifar10:28.08,cifar100:11.93,STL10:59.61,flowers102:28.48,DTD:19.20
+[2026-11-07 08:57:48] verdict written: F:\codex\NAC\nac_project\results\phase1\wave2_verdict.json
+[2026-11-07 08:57:48] W2 done. Three-seed caliber for alpha=eps/4 cells complete (seed 0 from W1a).
