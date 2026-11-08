@@ -200,7 +200,7 @@ def attack_all(x, y, tt, eps255, alpha255):
         delta = attack_pgd(None, prompter, model, None, None, add_prompter,
                            criterion, xc, yc, alpha, ATT_STEPS, "l_inf",
                            text_tokens=tt, epsilon=eps, dataset_name=DATASET)
-        outs.append(torch.clamp(xc + delta, 0, 1))
+        outs.append(torch.clamp(xc + delta, 0, 1).detach())
     return torch.cat(outs)
 
 
@@ -380,10 +380,10 @@ def main():
         sys.exit(2)
 
     # ---- defense runs on Split B
-    inputs = {"clean": x[b0:b1]}
+    inputs = {"clean": x[b0:b1].detach()}
     s_map = {"clean": s_clean[:, b0:b1]}
     for key, _, _, _ in ATTACKS:
-        inputs[key] = adv[key][b0:b1]
+        inputs[key] = adv[key][b0:b1].detach()
         s_map[key] = s_adv[key][:, b0:b1]
 
     results = {}
