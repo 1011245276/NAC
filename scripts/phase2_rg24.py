@@ -384,7 +384,7 @@ def main():
     s_map = {"clean": s_clean[:, b0:b1]}
     for key, _, _, _ in ATTACKS:
         inputs[key] = adv[key][b0:b1]
-        s_map[key] = s_adv[key][b0:b1]
+        s_map[key] = s_adv[key][:, b0:b1]
 
     results = {}
     for name, xin in inputs.items():
