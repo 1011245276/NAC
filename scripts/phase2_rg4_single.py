@@ -292,7 +292,7 @@ def main():
         tk = float(np.percentile(s_clean[k, :N_A], RG_QUANTILE))
         rates = {}
         for key in attacks:
-            rates[key] = round(float((s_adv[k][b0:b1] <= tk).mean()) * 100, 2)
+            rates[key] = round(float((s_adv[key][k][b0:b1] <= tk).mean()) * 100, 2)
         rates["clean"] = round(float((s_clean[k][b0:b1] <= tk).mean()) * 100, 2)
         per_probe_fire[f"seed{seed}_tau{tk:.4f}"] = rates
 
