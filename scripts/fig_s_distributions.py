@@ -43,7 +43,9 @@ for ax, name in zip(axes, DATASETS):
     ax.axvline(TAU, color="k", ls="--", lw=1.2)
     ax.axvline(tau_y, color="k", ls=":", lw=1.4)
     verdict_lbl = verdict["per_dataset"][name]["verdict"]
-    ax.set_title(f"{name}\nAUC={a['auc']:.3f} [{a['ci_lo']:.3f},{a['ci_hi']:.3f}]  {verdict_lbl}",
+    verdict_en = {"反向可分": "Direction-reversed", "不可分成立": "Non-separable",
+                  "证据不足": "Inconclusive", "较强可分": "Separable"}.get(verdict_lbl, verdict_lbl)
+    ax.set_title(f"{name}\nAUC={a['auc']:.3f} [{a['ci_lo']:.3f},{a['ci_hi']:.3f}]  {verdict_en}",
                  fontsize=10)
     ax.set_xlabel("s(x)", fontsize=10)
     ax.set_xlim(0.0, 1.6)
