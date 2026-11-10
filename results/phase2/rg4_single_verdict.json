@@ -1,0 +1,148 @@
+{
+  "status": "POST-HOC EXPLORATORY (not preregistered; answers RG-2-vs-RG-4 ablation question only; does not alter F.2 verdicts)",
+  "config": {
+    "single_probe_seed": 9100,
+    "tau_star": 0.38435740768909454,
+    "rg_quantile_percentile": 5.0,
+    "inherits": "phase2_rg24.py @70bf30e streams unchanged",
+    "attacks": [
+      {
+        "key": "e1_aq",
+        "eps255": 1.0,
+        "alpha255": 0.25
+      },
+      {
+        "key": "e1_ae",
+        "eps255": 1.0,
+        "alpha255": 1.0
+      },
+      {
+        "key": "e2_aq",
+        "eps255": 2.0,
+        "alpha255": 0.5
+      },
+      {
+        "key": "e2_ae",
+        "eps255": 2.0,
+        "alpha255": 2.0
+      }
+    ]
+  },
+  "validation": {
+    "v1_replica_maxdiff": 0.0,
+    "v2_clean_mismatch": 0,
+    "v2_adv_mismatch": 0
+  },
+  "results": {
+    "clean": {
+      "n": 512,
+      "k": 412,
+      "acc": 80.47,
+      "fire_rate": 4.69,
+      "dmag255": 1.996
+    },
+    "e1_aq": {
+      "n": 512,
+      "k": 200,
+      "acc": 39.06,
+      "fire_rate": 60.35,
+      "dmag255": 2.05
+    },
+    "e1_ae": {
+      "n": 512,
+      "k": 263,
+      "acc": 51.37,
+      "fire_rate": 99.61,
+      "dmag255": 2.088
+    },
+    "e2_aq": {
+      "n": 512,
+      "k": 200,
+      "acc": 39.06,
+      "fire_rate": 99.8,
+      "dmag255": 2.097
+    },
+    "e2_ae": {
+      "n": 512,
+      "k": 156,
+      "acc": 30.47,
+      "fire_rate": 100.0,
+      "dmag255": 2.09
+    }
+  },
+  "per_probe_single_rule_fire_rates": {
+    "seed9100_tau0.3844": {
+      "e1_aq": 60.35,
+      "e1_ae": 99.61,
+      "e2_aq": 99.8,
+      "e2_ae": 100.0,
+      "clean": 4.69
+    },
+    "seed9101_tau0.3754": {
+      "e1_aq": 56.45,
+      "e1_ae": 99.61,
+      "e2_aq": 99.61,
+      "e2_ae": 100.0,
+      "clean": 2.93
+    },
+    "seed9102_tau0.3776": {
+      "e1_aq": 55.66,
+      "e1_ae": 99.8,
+      "e2_aq": 99.41,
+      "e2_ae": 100.0,
+      "clean": 4.49
+    },
+    "seed9103_tau0.3772": {
+      "e1_aq": 55.66,
+      "e1_ae": 99.61,
+      "e2_aq": 99.22,
+      "e2_ae": 100.0,
+      "clean": 4.1
+    },
+    "seed9104_tau0.3762": {
+      "e1_aq": 56.05,
+      "e1_ae": 99.61,
+      "e2_aq": 98.83,
+      "e2_ae": 100.0,
+      "clean": 2.93
+    }
+  },
+  "comparison_with_phase2": {
+    "clean": {
+      "rg4_single": 80.47,
+      "rg24_combo": 78.91,
+      "orig_ttc": 82.03,
+      "always_on": 38.09,
+      "undefended": 87.5
+    },
+    "e1_aq": {
+      "rg4_single": 39.06,
+      "rg24_combo": 45.12,
+      "orig_ttc": 2.15,
+      "always_on": 62.11,
+      "undefended": null
+    },
+    "e1_ae": {
+      "rg4_single": 51.37,
+      "rg24_combo": 51.56,
+      "orig_ttc": 28.12,
+      "always_on": 51.56,
+      "undefended": null
+    },
+    "e2_aq": {
+      "rg4_single": 39.06,
+      "rg24_combo": 39.06,
+      "orig_ttc": 21.29,
+      "always_on": 39.06,
+      "undefended": null
+    },
+    "e2_ae": {
+      "rg4_single": 30.47,
+      "rg24_combo": 30.47,
+      "orig_ttc": 30.08,
+      "always_on": 30.47,
+      "undefended": null
+    }
+  },
+  "elapsed_min": 7.0
+}
