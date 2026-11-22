@@ -167,7 +167,7 @@ def defend(x, tt, tg, method, seed=1234):
                                   tau_thres=TAU, **kw)
         elif method == 'nac':
             d = nac_counterattack(model, x, prompter, add_prompter,
-                                  nac_momentum=args.nac_momentum, **kw)
+                                  tau_thres=TAU, nac_momentum=args.nac_momentum, **kw)
         else:
             d = doc_counterattack(args, model, x, prompter, add_prompter, **kw)
     d = d.detach()
