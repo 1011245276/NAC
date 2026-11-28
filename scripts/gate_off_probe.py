@@ -43,7 +43,7 @@ Any of C1-C3 is a publishable outcome; no claim upgrades from this probe.
 
 Runtime estimate: ~15-20 min (5 rows x [PGD-10 + 6 arms x K=2]).
 """
-import sys, os, json, argparse
+import sys, os, json, time, argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 
@@ -135,7 +135,6 @@ def gate(x, draws=2, seed_base=9100):
     s = torch.stack(ss).mean(0)
     return float(s.mean()), float((s > TAU).float().mean()), float(s.max())
 
-
 def doc_gate(x, seed_base=7700):
     with torch.no_grad():
         f = model.module.encode_image
@@ -182,7 +181,7 @@ def defend(x, tt, tg, method, seed=1234):
 
 def pgd(images, tg, tt, eps, alpha, steps):
     delta = torch.zeros_like(images)
-    for _ in range(steps):
+    for it in range(steps):
         dg = delta.detach().requires_grad_(True)
         xg = torch.clamp(images + dg, 0, 1)
         out = multiGPU_CLIP(None, None, None, model, prompter(clip_img_preprocessing(xg)),
@@ -190,23 +189,30 @@ def pgd(images, tg, tt, eps, alpha, steps):
         loss = F.cross_entropy(out, tg)
         g = torch.autograd.grad(loss, dg)[0]
         delta = torch.clamp(delta + alpha * torch.sign(g), -eps, eps).detach()
+        print(f"    pgd step {it+1}/{steps}", flush=True)
     return delta
 
 
 def report(tag, x_in, x_base, tt, tg, row):
+    print(f"[row {tag}] start, adv_acc...", flush=True)
     row['adv_acc'] = acc_of(x_in, tt, tg) if x_base is not None else row.get('adv_acc')
+    print(f"[row {tag}] adv_acc={row['adv_acc']:.2f}, gate probe...", flush=True)
     s_mu, f_tau, s_max = gate(x_in)
+    print(f"[row {tag}] s_mean={s_mu:.3f}, doc gate...", flush=True)
     row.update(s_mean=s_mu, frac_gt_tau=f_tau, s_max=s_max)
     sw_mu, sw_open = doc_gate(x_in)
     row.update(doc_sw_mean=sw_mu, doc_sw_open=sw_open)
     for m in ARMS:
+        t0 = time.time()
         a, dm = defend(x_in, tt, tg, m)
         row[f'def_{m}'] = a
         row[f'ddef_{m}'] = dm
+        print(f"  [{tag}] arm={m:<7} acc={a:6.2f} |d|={dm:.3f} ({time.time()-t0:.1f}s)",
+              flush=True)
     print(f"{tag:<22} adv={row['adv_acc']:6.2f}%  >tau={f_tau:.3f} sw_open={sw_open:.3f}  "
           f"ttc={row['def_ttc']:.2f}/{row['def_ttc_ng']:.2f}  "
           f"nac={row['def_nac']:.2f}/{row['def_nac_ng']:.2f}  "
-          f"doc={row['def_doc']:.2f}/{row['def_doc_ng']:.2f}")
+          f"doc={row['def_doc']:.2f}/{row['def_doc_ng']:.2f}", flush=True)
     return row
 
 
@@ -234,7 +240,7 @@ def main():
         d = pgd(images, target, tt, eps, alpha, my.steps)
         xa = torch.clamp(images + d, 0, 1)
         row = dict(eps=float(eps255), alpha_255=alpha * 255, family=lbl, extra={})
-        row = report(f"eps={eps255:g} {lbl}", xa, images, tt, target, row)
+        row = report(f"eps={eps*255:g} {lbl}", xa, images, tt, target, row)
         out['rows'].append(row)
 
     os.makedirs(os.path.join('results', '_diag_grid'), exist_ok=True)
