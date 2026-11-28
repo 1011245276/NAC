@@ -50,7 +50,7 @@ sys.argv = [
     '--root', './data', '--dataset', 'stl10', '--seed', '0', '--num_seeds', '1',
     '--tau_thres', '0.2', '--beta', '2.0', '--ttc_eps', '4.0',
     '--ttc_numsteps', '2', '--ttc_stepsize', '1.0', '--nac_momentum', '0.9',
-    '--learnable_tau', '0.155', '--temperature', '75.0',
+    '--learnable_tau', '0.155', '--temperature', '75.0', '--num_workers', '0',
     '--counterattack', 'ttc', '--outdir', os.path.join('results', '_diag_grid'),
 ]
 args = parse_options()
