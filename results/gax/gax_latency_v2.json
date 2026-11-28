@@ -1,0 +1,120 @@
+{
+  "mode": "latency_v2",
+  "batch_size": 32,
+  "reps": 3,
+  "Ks": [
+    2,
+    4
+  ],
+  "note": "prereg 2026-11-26: fixes the 2.5x denominator bug of gax_latency.json (640 vs 256 images per timed pass); old ratios valid, old absolute values invalid",
+  "rows": [
+    {
+      "traffic": "closed(clean)",
+      "frac_closed": 1.0,
+      "K": 2,
+      "impl": "full",
+      "n_images": 256,
+      "median_seconds": 4.17,
+      "ms_per_image": 16.29
+    },
+    {
+      "traffic": "closed(clean)",
+      "frac_closed": 1.0,
+      "K": 2,
+      "impl": "gax",
+      "n_images": 256,
+      "median_seconds": 2.003,
+      "ms_per_image": 7.82
+    },
+    {
+      "traffic": "closed(clean)",
+      "frac_closed": 1.0,
+      "K": 4,
+      "impl": "full",
+      "n_images": 256,
+      "median_seconds": 7.219,
+      "ms_per_image": 28.2
+    },
+    {
+      "traffic": "closed(clean)",
+      "frac_closed": 1.0,
+      "K": 4,
+      "impl": "gax",
+      "n_images": 256,
+      "median_seconds": 1.993,
+      "ms_per_image": 7.79
+    },
+    {
+      "traffic": "open(adv std)",
+      "frac_closed": 0.0117,
+      "K": 2,
+      "impl": "full",
+      "n_images": 256,
+      "median_seconds": 4.115,
+      "ms_per_image": 16.07
+    },
+    {
+      "traffic": "open(adv std)",
+      "frac_closed": 0.0117,
+      "K": 2,
+      "impl": "gax",
+      "n_images": 256,
+      "median_seconds": 4.161,
+      "ms_per_image": 16.26
+    },
+    {
+      "traffic": "open(adv std)",
+      "frac_closed": 0.0117,
+      "K": 4,
+      "impl": "full",
+      "n_images": 256,
+      "median_seconds": 7.21,
+      "ms_per_image": 28.16
+    },
+    {
+      "traffic": "open(adv std)",
+      "frac_closed": 0.0117,
+      "K": 4,
+      "impl": "gax",
+      "n_images": 256,
+      "median_seconds": 7.288,
+      "ms_per_image": 28.47
+    },
+    {
+      "traffic": "mixed(alt)",
+      "frac_closed": 0.502,
+      "K": 2,
+      "impl": "full",
+      "n_images": 512,
+      "median_seconds": 8.284,
+      "ms_per_image": 16.18
+    },
+    {
+      "traffic": "mixed(alt)",
+      "frac_closed": 0.502,
+      "K": 2,
+      "impl": "gax",
+      "n_images": 512,
+      "median_seconds": 6.185,
+      "ms_per_image": 12.08
+    },
+    {
+      "traffic": "mixed(alt)",
+      "frac_closed": 0.502,
+      "K": 4,
+      "impl": "full",
+      "n_images": 512,
+      "median_seconds": 14.418,
+      "ms_per_image": 28.16
+    },
+    {
+      "traffic": "mixed(alt)",
+      "frac_closed": 0.502,
+      "K": 4,
+      "impl": "gax",
+      "n_images": 512,
+      "median_seconds": 9.339,
+      "ms_per_image": 18.24
+    }
+  ]
+}
