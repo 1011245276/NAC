@@ -68,7 +68,7 @@ model.eval()
 prompter = torch.nn.DataParallel(NullPrompter()).cuda()
 add_prompter = torch.nn.DataParallel(TokenPrompter(0)).cuda()
 
-val_dataset, val_loader = load_val_dataset(args, 'stl10')
+val_dataset, val_loader = load_val_dataset(args, 'STL10')
 TAU = args.tau_thres
 NG = 1e9
 
@@ -81,14 +81,14 @@ images = torch.cat(ims).to(device)
 targets = torch.cat(tgs).to(device)
 print(f"images: {images.shape}", flush=True)
 
-texts = get_text_prompts_val([val_dataset], ['stl10'])[0]
+texts = get_text_prompts_val([val_dataset], ['STL10'])[0]
 tt = clip.tokenize(texts).to(device)
 
 
 def acc_of(x):
     with torch.no_grad():
         out = multiGPU_CLIP(None, None, None, model, prompter(clip_img_preprocessing(x)),
-                            text_tokens=tt, prompt_token=None, dataset_name='stl10')[0]
+                            text_tokens=tt, prompt_token=None, dataset_name='STL10')[0]
     return float((out.argmax(1) == targets).float().mean() * 100)
 
 
