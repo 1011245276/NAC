@@ -146,11 +146,12 @@ def defend(x, method, K=2, seed=1234):
             d = nac_counterattack(model, x, prompter, add_prompter, tau_thres=NG,
                                   nac_momentum=args.nac_momentum, **kw)
         elif method == 'doc':
-            d = doc_counterattack(model, x, prompter, add_prompter, tau_thres=TAU,
-                                  doc_temp=args.temperature, **kw)
-        else:
-            d = doc_counterattack(model, x, prompter, add_prompter, tau_thres=NG,
-                                  doc_temp=args.temperature, **kw)
+            d = doc_counterattack(args, model, x, prompter, add_prompter, **kw)
+        else:  # doc_ng
+            saved_tau = args.learnable_tau
+            args.learnable_tau = NG
+            d = doc_counterattack(args, model, x, prompter, add_prompter, **kw)
+            args.learnable_tau = saved_tau
     d = d.detach()
     return acc_of(torch.clamp(x + d, 0, 1)), float(d.abs().mean() * 255)
 
@@ -181,12 +182,11 @@ for tag, eps4, a4 in ROWS[my.task]:
         print(f"[{tag}] adv_acc={row['adv_acc']:.2f} ({time.time()-t0:.0f}s)", flush=True)
 
     if my.task == 'g':
-        fr = []
-        for sd in range(10):
-            s = s_of(images, sd)
-            fr.append(float((s > TAU).float().mean()))
+        # s computed on the ADVERSARIAL input (pipeline convention: X = x_in),
+        # delta_0 ~ U(+-eps_def) with 10 seeds; pipeline's own draw is seed 1234.
+        sm = torch.stack([s_of(x_in, sd) for sd in range(10)])
+        fr = [float((sm[i] > TAU).float().mean()) for i in range(10)]
         row['frac_gt_tau_per_draw'] = fr
-        sm = torch.stack([s_of(images, sd) for sd in range(10)])
         row['s_mean_of_means'] = float(sm.mean())
         row['s_p90'] = float(torch.quantile(sm.mean(0), 0.9))
         row['s_near_tau_mass'] = float(((sm.mean(0) >= 0.15) & (sm.mean(0) <= 0.25)).float().mean())
