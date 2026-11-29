@@ -2,6 +2,11 @@
 """E-B / E-C selection step on the calibration set (preregistered in audit
 protocol 15 v9.2.2; run ONLY after this file is committed).
 
+REV 2 (committed before any successful run): batched processing (bs64,
+main-pipeline per-batch entry seeding). Rev 1 loaded all 2000 calibration
+images as one GPU tensor and OOMed the 8GB card during attack generation;
+no results were produced by rev 1.
+
 Frozen design (ledger 21, sections 1.2-1.3)
 -------------------------------------------
 * Calibration set: CIFAR-10 train[48000:50000] (2000 imgs, seed 0).
@@ -71,16 +76,19 @@ prompter = torch.nn.DataParallel(NullPrompter()).cuda()
 add_prompter = torch.nn.DataParallel(TokenPrompter(0)).cuda()
 
 
-def calib_loader():
+def calib_batches():
+    """CIFAR-10 train[48000:50000] as CPU-resident batches of 64,
+    preprocess224 (main cifar10 test pipeline口径). Batched processing is
+    required: a single 2000-image tensor OOMs the 8GB card (rev1 failure)."""
+    from utils import preprocess224
     ds = torchvision.datasets.CIFAR10(args.root, train=True, download=False,
                                       transform=None)
-    # transform MUST match the main cifar10 test pipeline (preprocess224:
-    # Resize 256 + CenterCrop 224 + ToTensor) -- otherwise displacement
-    # statistics would be computed on a different input domain.
-    from utils import preprocess224
-    imgs = torch.stack([preprocess224(ds[i][0]) for i in range(48000, 50000)]).to(device)
-    tgts = torch.tensor([ds[i][1] for i in range(48000, 50000)]).to(device)
-    return imgs, tgts
+    idx = range(48000, 50000)
+    xs, ys = [], []
+    for i in idx:
+        xs.append(preprocess224(ds[i][0])); ys.append(ds[i][1])
+    xs = torch.stack(xs); ys = torch.tensor(ys)
+    return list(torch.split(xs, args.batch_size)), list(torch.split(ys, args.batch_size))
 
 
 def forward_cls(x):
@@ -112,8 +120,10 @@ def _grad_out(x, tg):
     return F.cross_entropy(out, tg)
 
 
-def defend(x, arm, alpha_def):
-    torch.manual_seed(0)                       # calibration seed s0, frozen
+def defend(x, tgts, arm, alpha_def):
+    """Per-batch defend with main-pipeline entry seeding (manual_seed(0) per
+    batch, matching the frozen s0 calibration seed)."""
+    torch.manual_seed(0)
     with torch.enable_grad():
         if arm == 'nac':
             delta = nac_counterattack(model, x, prompter, add_prompter,
@@ -130,15 +140,29 @@ def defend(x, arm, alpha_def):
     delta = delta.detach()
     pred = forward_cls(torch.clamp(x + delta, 0, 1)).argmax(1)
     linf = delta.abs().flatten(1).max(1).values * 255.
-    clip_ratio = float((linf >= 4.0 - 1e-6).float().mean())
-    acc = float((pred == tgts).float().mean() * 100)
-    return acc, linf, clip_ratio, delta
+    return pred, linf
+
+
+def defend_stream(xb_list, yb_list, arm, alpha_def):
+    """Batched pass over the 2000-image stream; returns acc, per-sample
+    L_inf displacement (x255) and clip ratio."""
+    n_corr = n_total = n_clip = 0
+    linf_all = []
+    for x, tg in zip(xb_list, yb_list):
+        x = x.to(device); tg = tg.to(device)
+        pred, linf = defend(x, tg, arm, alpha_def)
+        n_corr += int((pred == tg).sum())
+        n_total += x.size(0)
+        n_clip += int((linf >= 4.0 - 1e-6).sum())
+        linf_all.append(linf.cpu())
+    linf = torch.cat(linf_all)
+    return 100.0 * n_corr / n_total, linf, n_clip / n_total
 
 
 def main():
-    global text_tokens, tgts
+    global text_tokens
     t_all = time.time()
-    imgs, tgts = calib_loader()
+    xb_list, yb_list = calib_batches()
 
     # build text tokens exactly like the main pipeline for cifar10
     # (get_text_prompts_val reads .classes + template 'This is a photo of a {}.')
@@ -150,21 +174,28 @@ def main():
     eps_att = 4.0 / 255.
     print("[E-B/C] generating shared attack stream (PGD-10 zero-init eps4 a1)...",
           flush=True)
-    d_att = pgd10(imgs, tgts, eps_att, 1.0 / 255.)
-    xa = torch.clamp(imgs + d_att, 0, 1)
-    adv_acc = float((forward_cls(xa).argmax(1) == tgts).float().mean() * 100)
+    xa_list = []
+    adv_c = adv_n = 0
+    for x, tg in zip(xb_list, yb_list):
+        x = x.to(device); tg = tg.to(device)
+        d_att = pgd10(x, tg, eps_att, 1.0 / 255.)
+        xa = torch.clamp(x + d_att, 0, 1)
+        adv_c += int((forward_cls(xa).argmax(1) == tg).sum())
+        adv_n += x.size(0)
+        xa_list.append(xa.cpu())
+    adv_acc = 100.0 * adv_c / adv_n
     print(f"[E-B/C] adv_acc={adv_acc:.2f}", flush=True)
 
     runs = []
     for arm, a in GRID:
         t0 = time.time()
-        acc, linf, clip_ratio, _ = defend(xa, arm, a / 255.)
+        acc, linf, clip_ratio = defend_stream(xa_list, yb_list, arm, a / 255.)
         runs.append(dict(arm=arm, alpha=a, acc=acc,
                          linf_mean=float(linf.mean()),
-                         linf_p90=float(np.percentile(linf.cpu().numpy(), 90)),
+                         linf_p90=float(np.percentile(linf.numpy(), 90)),
                          clip_ratio=clip_ratio))
         print(f"  {arm}@a{a}: acc={acc:6.2f} |d|inf mean={linf.mean():.3f} "
-              f"p90={np.percentile(linf.cpu().numpy(), 90):.3f} "
+              f"p90={np.percentile(linf.numpy(), 90):.3f} "
               f"clip={clip_ratio:.2%} ({time.time()-t0:.0f}s)", flush=True)
 
     # frozen E-C matching stats (ttc@alpha* candidates vs nac@1)
