@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """E-G: gate-probe randomness, end-to-end (preregistered in audit protocol
 15 FINAL_LOCKED_EXPERIMENT_PROTOCOL, frozen v9.2.2; commit BEFORE any run).
 
@@ -10,10 +10,10 @@ on gate decisions and final predictions.
 
 Design (frozen)
 ---------------
-* Fixed input: 256 adversarial CIFAR-10 images, row eps2_a=e (eps_att=2/255,
-  alpha_att=2/255, PGD-10 zero-init, 10 steps) -- generated ONCE, reused for
-  all 20 runs. Zero-init PGD is fully deterministic (no random start), so the
-  attack stream is bit-reproducible.
+* Fixed input: 1024 adversarial CIFAR-10 images (n=1024 per protocol ledger),
+  row eps2_a=e (eps_att=2/255, alpha_att=2/255, PGD-10 zero-init, 10 steps)
+  -- generated ONCE, reused for all 20 runs. Zero-init PGD is fully
+  deterministic (no random start), so the attack stream is bit-reproducible.
 * Only varies: defense entry seed d in {0..19}: torch.manual_seed(d) at entry,
   exactly like the main pipeline's per-arm entry seeding.
 * Arm: NAC, K=2, eps_def=4/255, alpha_def=1/255, tau=0.2, beta=2.0, mu=0.9
@@ -40,8 +40,8 @@ max-min over the 20 accuracies:  <=0.5pp -> supp disclosure;
 0.5-1pp -> supp table + Limitations sentence;  >1pp -> reliability limitation:
 affected working-point claims are downgraded (esp. the eps=2 symmetric-budget
 +8.41pp table) and must not be phrased as contributions.
-Cross-check targets from the P0 gate_off_probe (eps2_a=e row): near_tau=46/256
-(s in [0.15,0.25]), gate-flip images=34/256.
+Cross-check targets from the P0 gate_off_probe (eps2_a=e row): near_tau=46/256 (P0 256-img ref; x4 expected for n=1024)
+(s in [0.15,0.25]), gate-flip images=34/256 (P0 256-img ref).
 """
 import sys, os, json, time
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,7 +90,7 @@ val_dataset, val_loader = load_val_dataset(args, 'cifar10')
 text_tokens = clip.tokenize(get_text_prompts_val([val_dataset], ['cifar10'])[0]).to(device)
 
 
-def load_images(nb=8):
+def load_images(nb=32):
     ims, tgs = [], []
     for i, (im, tg) in enumerate(val_loader):
         if i >= nb:
@@ -195,7 +195,7 @@ def main():
             pred=pred.cpu().tolist(),                            # 256 ints
             disp=disp.cpu().tolist(),                            # 256 floats
         ))
-        print(f"  d={d:2d} acc={acc:6.2f} open={(scheme_sign > 0).sum().item():3d}/256 "
+        print(f"  d={d:2d} acc={acc:6.2f} open={(scheme_sign > 0).sum().item():3d}/1024 "
               f"({time.time()-t0:.1f}s)", flush=True)
 
     # ---- frozen statistics (protocol E-G) ----
@@ -232,8 +232,8 @@ def main():
         json.dump(out, fh, indent=2)
     print(f"[E-G] acc mean={stats['acc_mean']:.3f} range=[{stats['acc_min']:.2f},"
           f"{stats['acc_max']:.2f}] max-min={stats['acc_max_minus_min']:.3f}pp", flush=True)
-    print(f"[E-G] near_tau={stats['near_tau']}/256 gate_flip={stats['gate_flip_images_gt0']}/256 "
-          f"pred_flip={stats['pred_flip_images_gt0']}/256", flush=True)
+    print(f"[E-G] near_tau={stats['near_tau']}/1024 gate_flip={stats['gate_flip_images_gt0']}/1024 "
+          f"pred_flip={stats['pred_flip_images_gt0']}/1024", flush=True)
     print("saved ->", p, flush=True)
     print(f"[E-G total] {time.time()-t_all:.1f}s", flush=True)
 
