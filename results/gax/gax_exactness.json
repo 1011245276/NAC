@@ -1,0 +1,84 @@
+{
+  "mode": "exactness",
+  "n": 256,
+  "Ks": [
+    2,
+    4
+  ],
+  "closed_cfg": "pgd eps=1 alpha=0.1 steps=10",
+  "open_cfg": "pgd eps=4 alpha=1 steps=10",
+  "cells": [
+    {
+      "batch": "closed",
+      "method": "ttc",
+      "K": 2,
+      "frac_closed": 1.0,
+      "exited_early": true,
+      "max_abs_diff": 0.0,
+      "bit_exact": true
+    },
+    {
+      "batch": "closed",
+      "method": "ttc",
+      "K": 4,
+      "frac_closed": 1.0,
+      "exited_early": true,
+      "max_abs_diff": 0.0,
+      "bit_exact": true
+    },
+    {
+      "batch": "closed",
+      "method": "nac",
+      "K": 2,
+      "frac_closed": 1.0,
+      "exited_early": true,
+      "max_abs_diff": 0.0,
+      "bit_exact": true
+    },
+    {
+      "batch": "closed",
+      "method": "nac",
+      "K": 4,
+      "frac_closed": 1.0,
+      "exited_early": true,
+      "max_abs_diff": 0.0,
+      "bit_exact": true
+    },
+    {
+      "batch": "open",
+      "method": "ttc",
+      "K": 2,
+      "frac_closed": 0.0117,
+      "exited_early": false,
+      "max_abs_diff": 0.0,
+      "bit_exact": true
+    },
+    {
+      "batch": "open",
+      "method": "ttc",
+      "K": 4,
+      "frac_closed": 0.0117,
+      "exited_early": false,
+      "max_abs_diff": 0.0,
+      "bit_exact": true
+    },
+    {
+      "batch": "open",
+      "method": "nac",
+      "K": 2,
+      "frac_closed": 0.0117,
+      "exited_early": false,
+      "max_abs_diff": 0.0,
+      "bit_exact": true
+    },
+    {
+      "batch": "open",
+      "method": "nac",
+      "K": 4,
+      "frac_closed": 0.0117,
+      "exited_early": false,
+      "max_abs_diff": 0.0,
+      "bit_exact": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+﻿[14:44:24] === Phase 2 minimal single point: RG-2+RG-4 on CIFAR-10 (Appendix F) ===
+Files already downloaded and verified
+[14:45:49] clean acc (768) = 86.20% | V2 clean mismatch vs phase1_5: 0
+[14:45:49] [probe] clean x768, K=5
+[14:46:15] tau_k (Split A clean q=0.05): [0.3844, 0.3754, 0.3776, 0.3772, 0.3762] | Split A AND-rule FPR=8.98%
+[14:46:17] V1 replica-vs-original max|dDelta| = 0.000e+00
+[14:46:17] [attack] e1_aq: eps=1.0/255 alpha=0.25/255 x768
+[14:47:21]   undefended adv acc (768) = 0.13%
+[14:47:21] [attack] e1_ae: eps=1.0/255 alpha=1.0/255 x768
+[14:48:25]   undefended adv acc (768) = 0.26%
+[14:48:25] [attack] e2_aq: eps=2.0/255 alpha=0.5/255 x768
+[14:49:26]   undefended adv acc (768) = 0.00%
+[14:49:26] [attack] e2_ae: eps=2.0/255 alpha=2.0/255 x768
+[14:50:43]   undefended adv acc (768) = 0.00%
+[14:50:43] V2 adv(e1,a/4) mismatch vs phase1_5: 0
+[14:50:43] [defend] clean: RG fire rate = 7.81%
+[14:51:00]   orig TTC: acc=82.03% frac(s0>0.2)=1.000
+[14:51:24]   always-on: acc=38.09%
+[14:52:03]   RG-2+RG-4: acc=78.91%
+[14:52:03] [defend] e1_aq: RG fire rate = 70.70%
+[14:55:01]   orig TTC: acc=2.15% frac(s0>0.2)=0.988
+[14:56:58]   always-on: acc=62.11%
+[14:59:35]   RG-2+RG-4: acc=45.12%
+[14:59:35] [defend] e1_ae: RG fire rate = 99.80%
+[15:00:00]   orig TTC: acc=28.12% frac(s0>0.2)=0.467
+[15:01:11]   always-on: acc=51.56%
+[15:02:36]   RG-2+RG-4: acc=51.56%
+[15:02:36] [defend] e2_aq: RG fire rate = 100.00%
+[15:05:26]   orig TTC: acc=21.29% frac(s0>0.2)=0.440
+[15:06:34]   always-on: acc=39.06%
+[15:07:49]   RG-2+RG-4: acc=39.06%
+[15:07:49] [defend] e2_ae: RG fire rate = 100.00%
+[15:08:57]   orig TTC: acc=30.08% frac(s0>0.2)=0.039
+[15:10:22]   always-on: acc=30.47%
+[15:11:18]   RG-2+RG-4: acc=30.47%
+[15:11:19] saved -> results\phase2\rg24_verdict.json
+[15:11:19] clean: undef=87.50 orig=82.03 on=38.09 rg=78.91 | FPR_B=7.81% ao_cost=49.41pp rg_cost=8.59pp
+[15:11:19] e1: RR=165.46% (orig_main=2.15, rg_main=45.12, orig_a=e=28.12) -> F-G2
+[15:11:19] e2: RR=202.16% (orig_main=21.29, rg_main=39.06, orig_a=e=30.08) -> F-G2

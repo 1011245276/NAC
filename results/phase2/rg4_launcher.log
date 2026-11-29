@@ -1,0 +1,25 @@
+﻿[00:28:19] === Phase 2 supplementary: RG-4 single-probe arm (POST-HOC EXPLORATORY) ===
+Files already downloaded and verified
+[00:29:57] [probe] clean x768, K=5
+[00:30:21] tau* (probe seed 9100, Split A clean q=5) = 0.3844
+[00:30:23] V1 max|dDelta| = 0.000e+00
+[00:30:23] [attack] e1_aq
+[00:31:25]   undefended adv acc = 0.13%
+[00:31:25] [attack] e1_ae
+[00:32:28]   undefended adv acc = 0.26%
+[00:32:28] [attack] e2_aq
+[00:33:31]   undefended adv acc = 0.00%
+[00:33:31] [attack] e2_ae
+[00:34:34]   undefended adv acc = 0.00%
+[00:34:34] V2 mismatches: clean=0 adv=0
+[00:34:46] [rg4-single] clean: acc=80.47% fire=4.69%
+[00:34:55] [rg4-single] e1_aq: acc=39.06% fire=60.35%
+[00:35:02] [rg4-single] e1_ae: acc=51.37% fire=99.61%
+[00:35:09] [rg4-single] e2_aq: acc=39.06% fire=99.80%
+[00:35:16] [rg4-single] e2_ae: acc=30.47% fire=100.00%
+[00:35:17] saved -> results\phase2\rg4_single_verdict.json
+[00:35:17] clean: rg4_single=80.47 vs combo=78.91 (orig=82.03, on=38.09)
+[00:35:17] e1_aq: rg4_single=39.06 vs combo=45.12 (orig=2.15, on=62.11)
+[00:35:17] e1_ae: rg4_single=51.37 vs combo=51.56 (orig=28.12, on=51.56)
+[00:35:17] e2_aq: rg4_single=39.06 vs combo=39.06 (orig=21.29, on=39.06)
+[00:35:17] e2_ae: rg4_single=30.47 vs combo=30.47 (orig=30.08, on=30.47)
