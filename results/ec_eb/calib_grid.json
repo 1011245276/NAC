@@ -1,0 +1,84 @@
+{
+  "mode": "ec_eb_calib",
+  "n": 2000,
+  "calib": "train[48000:50000]",
+  "p10": "continuous slice admissible (min172/max215)",
+  "attack": "pgd10 zero-init eps4 a1 shared",
+  "seed": 0,
+  "K": 2,
+  "grid": [
+    {
+      "arm": "ttc",
+      "alpha": 0.5,
+      "acc": 0.75,
+      "linf_mean": 3.9999988079071045,
+      "linf_p90": 3.999999761581421,
+      "clip_ratio": 0.618
+    },
+    {
+      "arm": "ttc",
+      "alpha": 1.0,
+      "acc": 3.9,
+      "linf_mean": 3.9999988079071045,
+      "linf_p90": 3.999999761581421,
+      "clip_ratio": 0.5765
+    },
+    {
+      "arm": "ttc",
+      "alpha": 1.5,
+      "acc": 9.65,
+      "linf_mean": 3.9999988079071045,
+      "linf_p90": 3.999999761581421,
+      "clip_ratio": 0.5635
+    },
+    {
+      "arm": "ttc",
+      "alpha": 2.0,
+      "acc": 15.6,
+      "linf_mean": 3.9999988079071045,
+      "linf_p90": 3.999999761581421,
+      "clip_ratio": 0.5525
+    },
+    {
+      "arm": "nac",
+      "alpha": 0.5,
+      "acc": 1.75,
+      "linf_mean": 3.9999988079071045,
+      "linf_p90": 3.999999761581421,
+      "clip_ratio": 0.578
+    },
+    {
+      "arm": "nac",
+      "alpha": 1.0,
+      "acc": 10.4,
+      "linf_mean": 3.9999988079071045,
+      "linf_p90": 3.999999761581421,
+      "clip_ratio": 0.5435
+    },
+    {
+      "arm": "nac",
+      "alpha": 2.0,
+      "acc": 24.7,
+      "linf_mean": 3.9999985694885254,
+      "linf_p90": 3.999999761581421,
+      "clip_ratio": 0.532
+    }
+  ],
+  "adv_acc": 0.0,
+  "ec_matching": [
+    {
+      "alpha": 1.5,
+      "mean_diff": 0.0,
+      "p90_diff": 0.0,
+      "ok": true
+    },
+    {
+      "alpha": 2.0,
+      "mean_diff": 0.0,
+      "p90_diff": 0.0,
+      "ok": true
+    }
+  ],
+  "both_clip_gt80": false,
+  "note": "frozen rule: mean<=10% & p90<=15%; both clip>80% & overlap -> indistinguishable, no forced pick"
+}
