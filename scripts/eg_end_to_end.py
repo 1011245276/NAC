@@ -183,8 +183,9 @@ def run_defense_stream(batches, d):
 
 
 def main():
-    batches = load_batches(NB)
-    n_total = sum(b.shape[0] for b in batches)
+    ims, tgs = load_batches(NB)
+    batches = list(zip(ims, tgs))
+    n_total = sum(b.shape[0] for b, _ in batches)
 
     # Fixed adversarial stream: eps2 a=e, generated once per batch (deterministic)
     print(f"[E-G] generating eps2_a=e adversarial stream, n={n_total}...",
