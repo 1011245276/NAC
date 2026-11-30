@@ -48,7 +48,7 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 
 import torch
 from torchvision.datasets import CIFAR10
-from torchvision.datasets.subset import Subset
+from torch.utils.data import Subset
 from replace import clip
 from models.prompters import TokenPrompter, NullPrompter
 from nac_fair_experiment import (parse_options, clip_img_preprocessing,
