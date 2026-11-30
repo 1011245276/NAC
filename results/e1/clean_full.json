@@ -1,0 +1,279 @@
+{
+  "mode": "e1_clean_full",
+  "datasets": [
+    "cifar10",
+    "cifar100",
+    "STL10",
+    "ImageNet",
+    "flowers102",
+    "dtd"
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "K": 2,
+  "eps_def_255": 4,
+  "alpha_def_255": 1,
+  "tau": 0.2,
+  "beta": 2.0,
+  "mu": 0.9,
+  "bs": 64,
+  "per_dataset": {
+    "cifar10": {
+      "n_classes": 10,
+      "per_seed": {
+        "0": {
+          "seed": 0,
+          "n": 10000,
+          "acc_undef": 85.06,
+          "acc_nac": 81.48,
+          "acc_ttc": 81.48,
+          "exit_rate_closed": 1.0,
+          "lat_nac_ms": 12.443321064187023,
+          "lat_ttc_ms": 12.446073190319673
+        },
+        "1": {
+          "seed": 1,
+          "n": 10000,
+          "acc_undef": null,
+          "acc_nac": 81.27,
+          "acc_ttc": 81.27,
+          "exit_rate_closed": 1.0,
+          "lat_nac_ms": 12.12689295000543,
+          "lat_ttc_ms": 12.113093363794361
+        },
+        "2": {
+          "seed": 2,
+          "n": 10000,
+          "acc_undef": null,
+          "acc_nac": 80.87,
+          "acc_ttc": 80.87,
+          "exit_rate_closed": 1.0,
+          "lat_nac_ms": 12.153272594006753,
+          "lat_ttc_ms": 12.131300964656873
+        }
+      }
+    },
+    "cifar100": {
+      "n_classes": 100,
+      "per_seed": {
+        "0": {
+          "seed": 0,
+          "n": 10000,
+          "acc_undef": 57.22,
+          "acc_nac": 56.3,
+          "acc_ttc": 56.3,
+          "exit_rate_closed": 1.0,
+          "lat_nac_ms": 13.719261779391012,
+          "lat_ttc_ms": 13.64871036001697
+        },
+        "1": {
+          "seed": 1,
+          "n": 10000,
+          "acc_undef": null,
+          "acc_nac": 55.98,
+          "acc_ttc": 55.98,
+          "exit_rate_closed": 1.0,
+          "lat_nac_ms": 13.73695399811434,
+          "lat_ttc_ms": 13.684542001356375
+        },
+        "2": {
+          "seed": 2,
+          "n": 10000,
+          "acc_undef": null,
+          "acc_nac": 56.28,
+          "acc_ttc": 56.28,
+          "exit_rate_closed": 1.0,
+          "lat_nac_ms": 13.743523695480494,
+          "lat_ttc_ms": 13.692439254524256
+        }
+      }
+    },
+    "STL10": {
+      "n_classes": 10,
+      "per_seed": {
+        "0": {
+          "seed": 0,
+          "n": 8000,
+          "acc_undef": 96.4,
+          "acc_nac": 95.8625,
+          "acc_ttc": 95.8625,
+          "exit_rate_closed": 1.0,
+          "lat_nac_ms": 12.402694460337724,
+          "lat_ttc_ms": 12.411581730939508
+        },
+        "1": {
+          "seed": 1,
+          "n": 8000,
+          "acc_undef": null,
+          "acc_nac": 95.9125,
+          "acc_ttc": 95.9125,
+          "exit_rate_closed": 0.999875,
+          "lat_nac_ms": 12.125257342084636,
+          "lat_ttc_ms": 12.091533682210658
+        },
+        "2": {
+          "seed": 2,
+          "n": 8000,
+          "acc_undef": null,
+          "acc_nac": 95.7625,
+          "acc_ttc": 95.7625,
+          "exit_rate_closed": 1.0,
+          "lat_nac_ms": 12.136587464227908,
+          "lat_ttc_ms": 12.090003617653032
+        }
+      }
+    },
+    "ImageNet": {
+      "n_classes": 100,
+      "per_seed": {
+        "0": {
+          "seed": 0,
+          "n": 10000,
+          "acc_undef": 66.6,
+          "acc_nac": 58.13,
+          "acc_ttc": 58.9,
+          "exit_rate_closed": 0.623,
+          "lat_nac_ms": 13.752876963569047,
+          "lat_ttc_ms": 13.724933736134966
+        },
+        "1": {
+          "seed": 1,
+          "n": 10000,
+          "acc_undef": null,
+          "acc_nac": 58.28,
+          "acc_ttc": 59.34,
+          "exit_rate_closed": 0.6346,
+          "lat_nac_ms": 13.739071049798444,
+          "lat_ttc_ms": 13.696050020825341
+        },
+        "2": {
+          "seed": 2,
+          "n": 10000,
+          "acc_undef": null,
+          "acc_nac": 57.91,
+          "acc_ttc": 59.02,
+          "exit_rate_closed": 0.6249,
+          "lat_nac_ms": 13.710098289786513,
+          "lat_ttc_ms": 13.700244226757093
+        }
+      }
+    },
+    "flowers102": {
+      "n_classes": 102,
+      "per_seed": {
+        "0": {
+          "seed": 0,
+          "n": 6149,
+          "acc_undef": 65.42527240201659,
+          "acc_nac": 64.14051065213856,
+          "acc_ttc": 64.17303626605953,
+          "exit_rate_closed": 0.9770694421857212,
+          "lat_nac_ms": 13.830373976599278,
+          "lat_ttc_ms": 13.804258608853692
+        },
+        "1": {
+          "seed": 1,
+          "n": 6149,
+          "acc_undef": null,
+          "acc_nac": 63.84778012684989,
+          "acc_ttc": 63.89656854773134,
+          "exit_rate_closed": 0.9801593755082127,
+          "lat_nac_ms": 13.817687106674997,
+          "lat_ttc_ms": 13.805198701111864
+        },
+        "2": {
+          "seed": 2,
+          "n": 6149,
+          "acc_undef": null,
+          "acc_nac": 63.9290941616523,
+          "acc_ttc": 64.15677345909904,
+          "exit_rate_closed": 0.9793462351601887,
+          "lat_nac_ms": 13.801998403891636,
+          "lat_ttc_ms": 13.797469282443293
+        }
+      }
+    },
+    "dtd": {
+      "n_classes": 47,
+      "per_seed": {
+        "0": {
+          "seed": 0,
+          "n": 1880,
+          "acc_undef": 40.58510638297872,
+          "acc_nac": 37.12765957446808,
+          "acc_ttc": 36.96808510638298,
+          "exit_rate_closed": 0.8893617021276596,
+          "lat_nac_ms": 12.616347096282054,
+          "lat_ttc_ms": 12.60619539104096
+        },
+        "1": {
+          "seed": 1,
+          "n": 1880,
+          "acc_undef": null,
+          "acc_nac": 37.3936170212766,
+          "acc_ttc": 37.4468085106383,
+          "exit_rate_closed": 0.8930851063829788,
+          "lat_nac_ms": 12.541219932303582,
+          "lat_ttc_ms": 12.499895678263277
+        },
+        "2": {
+          "seed": 2,
+          "n": 1880,
+          "acc_undef": null,
+          "acc_nac": 37.287234042553195,
+          "acc_ttc": 37.659574468085104,
+          "exit_rate_closed": 0.8920212765957447,
+          "lat_nac_ms": 12.568184365964916,
+          "lat_ttc_ms": 12.543249075815558
+        }
+      }
+    }
+  },
+  "g4": {
+    "per_dataset": [
+      {
+        "ds": "cifar10",
+        "acc_undef": 85.06,
+        "deg_nac": 3.853333333333339,
+        "deg_ttc": 3.853333333333339
+      },
+      {
+        "ds": "cifar100",
+        "acc_undef": 57.22,
+        "deg_nac": 1.0333333333333314,
+        "deg_ttc": 1.0333333333333314
+      },
+      {
+        "ds": "STL10",
+        "acc_undef": 96.4,
+        "deg_nac": 0.5541666666666885,
+        "deg_ttc": 0.5541666666666885
+      },
+      {
+        "ds": "ImageNet",
+        "acc_undef": 66.6,
+        "deg_nac": 8.493333333333332,
+        "deg_ttc": 7.513333333333321
+      },
+      {
+        "ds": "flowers102",
+        "acc_undef": 65.42527240201659,
+        "deg_nac": 1.4528107551363405,
+        "deg_ttc": 1.3498129777199495
+      },
+      {
+        "ds": "dtd",
+        "acc_undef": 40.58510638297872,
+        "deg_nac": 3.315602836879428,
+        "deg_ttc": 3.226950354609926
+      }
+    ],
+    "mean_deg_nac": 3.11709670978041,
+    "mean_deg_ttc": 2.921821666499426,
+    "max_single_deg_nac": 8.493333333333332,
+    "pass": false
+  }
+}
