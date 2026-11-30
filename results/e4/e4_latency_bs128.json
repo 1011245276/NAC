@@ -1,0 +1,252 @@
+{
+  "mode": "e4_latency",
+  "bs": 128,
+  "reps": 3,
+  "Ks": [
+    2,
+    4
+  ],
+  "n_batch": 8,
+  "note": "protocol 15 E4: paper latency source; supersedes gax_latency_v2 (bs32) for paper citations",
+  "impls": [
+    "ttc",
+    "nac",
+    "gax"
+  ],
+  "rows": [
+    {
+      "traffic": "closed(clean)",
+      "K": 2,
+      "impl": "ttc",
+      "n_images": 1152,
+      "per_batch_ms": [
+        1441.53,
+        1443.65,
+        1443.35
+      ],
+      "ms_per_image": 11.27,
+      "peak_gb": 6.045
+    },
+    {
+      "traffic": "closed(clean)",
+      "K": 2,
+      "impl": "nac",
+      "n_images": 1152,
+      "per_batch_ms": [
+        1456.18,
+        1450.52,
+        1453.2
+      ],
+      "ms_per_image": 11.35,
+      "peak_gb": 6.187
+    },
+    {
+      "traffic": "closed(clean)",
+      "K": 2,
+      "impl": "gax",
+      "n_images": 1152,
+      "per_batch_ms": [
+        533.01,
+        527.54,
+        529.61
+      ],
+      "ms_per_image": 4.14,
+      "peak_gb": 5.341
+    },
+    {
+      "traffic": "closed(clean)",
+      "K": 4,
+      "impl": "ttc",
+      "n_images": 1152,
+      "per_batch_ms": [
+        2626.05,
+        2627.36,
+        2629.4
+      ],
+      "ms_per_image": 20.53,
+      "peak_gb": 6.187
+    },
+    {
+      "traffic": "closed(clean)",
+      "K": 4,
+      "impl": "nac",
+      "n_images": 1152,
+      "per_batch_ms": [
+        2650.69,
+        2645.57,
+        2648.9
+      ],
+      "ms_per_image": 20.69,
+      "peak_gb": 6.33
+    },
+    {
+      "traffic": "closed(clean)",
+      "K": 4,
+      "impl": "gax",
+      "n_images": 1152,
+      "per_batch_ms": [
+        529.67,
+        530.16,
+        530.48
+      ],
+      "ms_per_image": 4.14,
+      "peak_gb": 5.341
+    },
+    {
+      "traffic": "open(adv)",
+      "K": 2,
+      "impl": "ttc",
+      "n_images": 1152,
+      "per_batch_ms": [
+        1448.26,
+        1453.0,
+        1452.22
+      ],
+      "ms_per_image": 11.34,
+      "peak_gb": 6.045
+    },
+    {
+      "traffic": "open(adv)",
+      "K": 2,
+      "impl": "nac",
+      "n_images": 1152,
+      "per_batch_ms": [
+        1454.99,
+        1464.28,
+        1462.28
+      ],
+      "ms_per_image": 11.41,
+      "peak_gb": 6.187
+    },
+    {
+      "traffic": "open(adv)",
+      "K": 2,
+      "impl": "gax",
+      "n_images": 1152,
+      "per_batch_ms": [
+        1451.05,
+        1460.48,
+        1453.09
+      ],
+      "ms_per_image": 11.37,
+      "peak_gb": 6.045
+    },
+    {
+      "traffic": "open(adv)",
+      "K": 4,
+      "impl": "ttc",
+      "n_images": 1152,
+      "per_batch_ms": [
+        2645.7,
+        2651.53,
+        2657.97
+      ],
+      "ms_per_image": 20.72,
+      "peak_gb": 6.187
+    },
+    {
+      "traffic": "open(adv)",
+      "K": 4,
+      "impl": "nac",
+      "n_images": 1152,
+      "per_batch_ms": [
+        2654.87,
+        2654.86,
+        2652.52
+      ],
+      "ms_per_image": 20.74,
+      "peak_gb": 6.33
+    },
+    {
+      "traffic": "open(adv)",
+      "K": 4,
+      "impl": "gax",
+      "n_images": 1152,
+      "per_batch_ms": [
+        2638.81,
+        2635.98,
+        2644.41
+      ],
+      "ms_per_image": 20.62,
+      "peak_gb": 6.187
+    },
+    {
+      "traffic": "mixed(alt)",
+      "K": 2,
+      "impl": "ttc",
+      "n_images": 2304,
+      "per_batch_ms": [
+        1449.48,
+        1446.58,
+        1450.95
+      ],
+      "ms_per_image": 11.32,
+      "peak_gb": 6.045
+    },
+    {
+      "traffic": "mixed(alt)",
+      "K": 2,
+      "impl": "nac",
+      "n_images": 2304,
+      "per_batch_ms": [
+        1461.54,
+        1456.29,
+        1459.75
+      ],
+      "ms_per_image": 11.4,
+      "peak_gb": 6.187
+    },
+    {
+      "traffic": "mixed(alt)",
+      "K": 2,
+      "impl": "gax",
+      "n_images": 2304,
+      "per_batch_ms": [
+        991.26,
+        1002.65,
+        1011.94
+      ],
+      "ms_per_image": 7.83,
+      "peak_gb": 6.045
+    },
+    {
+      "traffic": "mixed(alt)",
+      "K": 4,
+      "impl": "ttc",
+      "n_images": 2304,
+      "per_batch_ms": [
+        2638.43,
+        2640.31,
+        2636.88
+      ],
+      "ms_per_image": 20.61,
+      "peak_gb": 6.187
+    },
+    {
+      "traffic": "mixed(alt)",
+      "K": 4,
+      "impl": "nac",
+      "n_images": 2304,
+      "per_batch_ms": [
+        2643.85,
+        2646.28,
+        2648.73
+      ],
+      "ms_per_image": 20.67,
+      "peak_gb": 6.33
+    },
+    {
+      "traffic": "mixed(alt)",
+      "K": 4,
+      "impl": "gax",
+      "n_images": 2304,
+      "per_batch_ms": [
+        1588.78,
+        1595.57,
+        1592.98
+      ],
+      "ms_per_image": 12.44,
+      "peak_gb": 6.187
+    }
+  ]
+}
