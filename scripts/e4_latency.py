@@ -257,7 +257,10 @@ def main():
                     torch.cuda.synchronize()
                     per_batch_ms.append(1000.0 * (time.time() - t0) / len(batches))
                 peak_gb = torch.cuda.max_memory_allocated() / 2 ** 30
-                ms_img = 1000.0 * (sum(per_batch_ms) / my.reps) * len(batches) / n_img
+                # per_batch_ms is already in ms; ms/img = ms_per_batch *
+                # n_batches / n_images (rev2 fixes the x1000 bug of the
+                # interrupted first main run, whose partial log is void)
+                ms_img = (sum(per_batch_ms) / my.reps) * len(batches) / n_img
                 out['rows'].append(dict(
                     traffic=label, K=K, impl=name, n_images=n_img,
                     per_batch_ms=[round(v, 2) for v in per_batch_ms],
