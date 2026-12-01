@@ -41,7 +41,7 @@ Design (frozen; mirrors the main pipeline's per-run semantics)
   "historically-tuned-eval". bootstrap 仅为附加报告量，不参与判定。
 * Stop condition: 6 runs done -> judge -> stop. No additions.
 """
-import sys, os, json, time, random
+import sys, os, json, time, random, subprocess
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
@@ -84,6 +84,15 @@ args.ttc_eps = args.ttc_eps / 255.
 args.imagenet_root = os.path.join(args.root, 'imagenet-100', 'imagenet_folder')
 args.tinyimagenet_root = os.path.join(args.root, 'tiny-imagenet-200', 'tiny-imagenet-200')
 
+# code provenance for the JSON audit trail (30 号 closeout item IV.8)
+try:
+    CODE_COMMIT = subprocess.check_output(
+        ['git', 'rev-parse', '--short', 'HEAD'],
+        cwd=os.path.join(HERE, '..'), stderr=subprocess.DEVNULL,
+        timeout=10).decode().strip()
+except Exception:
+    CODE_COMMIT = 'unknown'
+
 model, _ = clip.load('ViT-B/32', device, jit=False, prompt_len=0)
 for p in model.parameters():
     p.requires_grad = False
@@ -119,7 +128,9 @@ def run_one(arm, seed):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-    n = n_adv = n_def = 0
+    n = n_clean = n_adv = n_def = 0
+    pos = 0            # subset position == train index (shuffle=False, Subset order)
+    idx_all, pred_clean, pred_adv, pred_def = [], [], [], []
     t0 = time.time()
     for bi, (images, target) in enumerate(loader):
         images = images.to(device)
@@ -136,6 +147,11 @@ def run_one(arm, seed):
                 # denominator = total evaluated samples in this batch
                 # (28 号 defect #2 fix; was clean-correct count, wrong denominator)
                 n += int(target.size(0))
+                clean_pred = clean_output.argmax(1)
+                n_clean += int((clean_pred == target).sum())
+                idx_all.extend(range(pos, pos + int(target.size(0))))
+                pos += int(target.size(0))
+                pred_clean.extend(clean_pred.tolist())
             # attack: random-init PGD-10 (RNG consumer), mirror L1155-1161
             delta_atk = attack_pgd(args, prompter, model, None, None,
                                    add_prompter, criterion, images, target,
@@ -151,7 +167,9 @@ def run_one(arm, seed):
                     prompter(clip_img_preprocessing(attacked)),
                     text_tokens=text_tokens, prompt_token=None,
                     dataset_name='cifar10')
-                n_adv += int((adv_output.argmax(1) == target).sum())
+                adv_pred = adv_output.argmax(1)
+                n_adv += int((adv_pred == target).sum())
+                pred_adv.extend(adv_pred.tolist())
             # counterattack, mirror L1298-1341 (kwargs verbatim)
             if arm == 'nac':
                 delta_def = nac_counterattack(
@@ -178,7 +196,9 @@ def run_one(arm, seed):
                     prompter(clip_img_preprocessing(attacked + delta_def)),
                     text_tokens=text_tokens, prompt_token=None,
                     dataset_name='cifar10')
-                n_def += int((def_output.argmax(1) == target).sum())
+                def_pred = def_output.argmax(1)
+                n_def += int((def_pred == target).sum())
+                pred_def.extend(def_pred.tolist())
         if (bi + 1) % 10 == 0:
             print(f"  [{tag} s{seed}] batch {bi+1}/{len(loader)} "
                   f"({time.time()-t0:.0f}s)", flush=True)
@@ -187,6 +207,13 @@ def run_one(arm, seed):
                alpha_def_255=ALPHA_DEF, eps_def_255=4, eps_att_255=4,
                tau=0.2, beta=2.0, mu=0.9, bs=args.batch_size,
                n=n, acc_adv=100.0 * n_adv / n, acc_defended=100.0 * n_def / n,
+               n_total=n, n_clean_correct=n_clean, n_adv_correct=n_adv,
+               n_def_correct=n_def,
+               eps_att_final=args.test_eps, alpha_att_final=args.test_stepsize,
+               eps_def_final=args.ttc_eps, alpha_def_final=args.ttc_stepsize,
+               code_commit=CODE_COMMIT,
+               index=idx_all, pred_clean=pred_clean, pred_adv=pred_adv,
+               pred_def=pred_def,
                seconds=round(time.time() - t0, 1),
                note='fresh subset train[0:9999], main-pipeline per-run '
                     'semantics (single RNG stream, deterministic_batch_seed '

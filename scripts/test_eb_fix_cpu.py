@@ -54,6 +54,21 @@ check('JSON acc_adv uses total-count denominator', 'acc_adv=100.0 * n_adv / n' i
 check('JSON acc_defended uses total-count denominator',
       'acc_defended=100.0 * n_def / n' in src)
 
+print('== 2b) static: 30 号 closeout JSON schema (item IV.8/IV.9) ==')
+check('clean-correct kept as named diagnostic counter',
+      'n_clean += int((clean_pred == target).sum())' in src)
+check('JSON stores n_total/n_clean_correct/n_adv_correct/n_def_correct',
+      all(k in src for k in ('n_total=n,', 'n_clean_correct=n_clean,',
+                             'n_adv_correct=n_adv,', 'n_def_correct=n_def,')))
+check('JSON stores final attack params (post-conversion)',
+      'eps_att_final=args.test_eps' in src and 'alpha_att_final=args.test_stepsize' in src)
+check('JSON stores final defense params (post-conversion)',
+      'eps_def_final=args.ttc_eps' in src and 'alpha_def_final=args.ttc_stepsize' in src)
+check('JSON stores code commit', 'code_commit=CODE_COMMIT' in src)
+check('JSON stores per-sample index + clean/adv/def predictions',
+      all(k in src for k in ('index=idx_all', 'pred_clean=pred_clean',
+                             'pred_adv=pred_adv', 'pred_def=pred_def')))
+
 print('== 3) dynamic: real parse_options + script conversion block ==')
 sys.argv = [
     'nac_fair_experiment.py', '--evaluate', 'True', '--batch_size', '64',
