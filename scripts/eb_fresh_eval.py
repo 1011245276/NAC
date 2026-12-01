@@ -73,8 +73,14 @@ sys.argv = [
     '--counterattack', 'nac', '--outdir', os.path.join('results', 'eb_confirm_fresh'),
 ]
 args = parse_options()
-args.ttc_eps = args.ttc_eps / 255.
+# eps/stepsize conversion mirror of nac_fair_experiment.py main() L1389-1392:
+# parse_options() returns CLI-raw values, so all four params used here must
+# be divided EXACTLY ONCE. A previous version divided only ttc_eps/ttc_stepsize
+# and let test_eps=4.0 / test_stepsize=1.0 reach attack_pgd raw (28 号 defect #1).
+args.test_eps = args.test_eps / 255.
+args.test_stepsize = args.test_stepsize / 255.
 args.ttc_stepsize = args.ttc_stepsize / 255.
+args.ttc_eps = args.ttc_eps / 255.
 args.imagenet_root = os.path.join(args.root, 'imagenet-100', 'imagenet_folder')
 args.tinyimagenet_root = os.path.join(args.root, 'tiny-imagenet-200', 'tiny-imagenet-200')
 
@@ -127,7 +133,9 @@ def run_one(arm, seed):
                     prompter(clip_img_preprocessing(images)),
                     text_tokens=text_tokens, prompt_token=None,
                     dataset_name='cifar10')
-                n += int((clean_output.argmax(1) == target).sum())
+                # denominator = total evaluated samples in this batch
+                # (28 号 defect #2 fix; was clean-correct count, wrong denominator)
+                n += int(target.size(0))
             # attack: random-init PGD-10 (RNG consumer), mirror L1155-1161
             delta_atk = attack_pgd(args, prompter, model, None, None,
                                    add_prompter, criterion, images, target,
