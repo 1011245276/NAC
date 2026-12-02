@@ -44,6 +44,9 @@ accuracies. Aggregated per-entry sources are additionally recorded in
 | Displacement-matched TTC control (alpha=1.45/255, 14.40%) | `results/ea_ttc_displacement/20261014_183047/pgd_eps_4.0/ttc/seed_0.log` |
 | Adaptive attack, first-order pilot (standard-PGD reference column) | `results/adaptive_pilot/` |
 | Adaptive attack, EOT over defence initialisation (M=5, three seeds) | `results/adaptive_attack_eot/20261014_202836/eot_results.json`; script: `scripts/adaptive_attack_eot.py` |
+| Tuning-fairness confirmation, fresh-eval primary caliber (CIFAR-10 train[0:9999], Run Key bb940f0, per-sample predictions) | `results/eb_confirm_fresh/pgd_eps_4.0/{nac_m0.9,ttc}/seed_{0,1,2}.json` |
+| Tuning-fairness confirmation, official-test cross-reference (historically-tuned-eval; one log per arm, three seeds each) | `results/eb_confirm/pgd_eps_4.0/{nac_m0.9,ttc}/seed_0.log` |
+| Archived invalid E-B run (superseded, kept for audit) | `results/eb_confirm_fresh/invalid_run_20261201/` + `SHA256SUMS.txt` |
 | Mechanism controls, look-ahead containment (Table: clamped arms) | `results/clamp_lookahead/` (K=4: `seed_0.log`; K=2: `_archive/seed_0_20261012_184517.log`), 2026-10-12; reference arms: `results/clamp_rerun_20261028/`, 2026-10-28 |
 | Mechanism controls, panel B (step-size / displacement) | `results/mu_scan/`, `results/ea_ttc_displacement/`, `results/optimizers_stepsize/` |
 | Gradient-alignment diagnostic (K=4, 1024 samples) | `results/mechanism_diagnostic/` |
