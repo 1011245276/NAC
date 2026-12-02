@@ -285,7 +285,12 @@ def tug_loop(model, X, prompter, add_prompter, K=4, alpha=None, eps=None,
     vel = torch.zeros_like(delta)
     scheme_sign = None
     J_prev = None; emb_prev = None; z_prev = None; p_prev = None
-    cnt = None; t_stop = torch.full((bs,), float(K), device=device)
+    cnt = None; stopped = None
+    t_stop = torch.full((bs,), float(K), device=device)
+    if force_stop is not None:
+        # forced-mask protocol: online decisions disabled; the truncation
+        # weighting replays the given stop step for every sample
+        t_stop = force_stop[0].clone().to(device).float()
     u_rec = {}; c_rec = {}
     batch_exited = False
     # subset-local state (compact path, aligned with idx)
@@ -299,6 +304,7 @@ def tug_loop(model, X, prompter, add_prompter, K=4, alpha=None, eps=None,
         # ---- forward at the queried point p^t ----
         if use_sub:
             ds = delta_s.detach().requires_grad_(True)
+            Xs = X.index_select(0, idx)
             look = Xs + ds + mu * vel_s
             ori = X_ori[idx]
         else:
@@ -324,23 +330,23 @@ def tug_loop(model, X, prompter, add_prompter, K=4, alpha=None, eps=None,
                     u_log={}, c_log={}, mean_iters_open=None)
             if compact:
                 idx = torch.nonzero(scheme_sign > 0).flatten()
-                # subset-local state init (z^1 anchor = f(p^1)-f(x))
-                delta_s = delta[idx]
-                vel_s = torch.zeros_like(delta_s)
-                emb_s = att.detach()[idx]
-                z_s = (att - X_ori).detach()[idx]
-                Jp_s = J.detach()[idx]
-                pp_s = look.detach()[idx]
-                cnt_s = torch.zeros(idx.numel(), device=device)
-                tstop_s = torch.full((idx.numel(),), float(K), device=device)
-                deltas[idx, 1] = delta_s
+                # NOTE: subset-local delta/velocity state is captured AFTER
+                # the step-1 update (post-update delta^1 / velocity), see
+                # the update branch below; the anchor quantities captured
+                # here are the step-1 QUERY quantities (pre-update), which
+                # is the correct z^1 / J^1 / p^1 anchor semantics.
         else:
             # subset state advances are written after the update below
             pass
 
         # ---- TUG bookkeeping (valid from t=2) ----
+        z_t = None
         over_keep = None
-        if arm in ('gate_u', 'gate_tug') and t >= 2:
+        if force_stop is not None and not use_sub:
+            # forced-mask protocol: online decisions disabled; the truncated
+            # output weighting below replays the given stop mask
+            pass
+        elif arm in ('gate_u', 'gate_tug') and t >= 2:
             if use_sub:
                 z_t = att - emb_s
                 dp = look - pp_s
@@ -357,18 +363,25 @@ def tug_loop(model, X, prompter, add_prompter, K=4, alpha=None, eps=None,
             Q = u if arm == 'gate_u' else u * torch.relu(c)
             th = theta_u if arm == 'gate_u' else (theta_q if (theta_3 is None or t == 2) else theta_3)
             if use_sub:
-                cnt_s = cnt_s + (Q < th).float()
-                ov_s = (cnt_s >= h)
-                tstop_s = torch.where(ov_s, torch.full_like(tstop_s, float(t)), tstop_s)
-                t_stop[idx] = tstop_s
-                over_keep = ov_s
+                if force_stop is None:
+                    cnt_s = cnt_s + (Q < th).float()
+                    ov_s = (cnt_s >= h)
+                    tstop_s = torch.where(ov_s, torch.full_like(tstop_s, float(t)), tstop_s)
+                    t_stop[idx] = tstop_s
+                    over_keep = ov_s
+                # force_stop: online decisions disabled; the forced mask is
+                # applied via `keep` in the update branch below
             else:
-                open_active = (scheme_sign > 0)
-                cnt = torch.where(open_active,
-                                  cnt + (Q < th).float() * open_active.float(),
-                                  torch.zeros_like(cnt))
+                if cnt is None:
+                    cnt = torch.zeros(bs, device=device)
+                if stopped is None:
+                    stopped = torch.zeros(bs, dtype=torch.bool, device=device)
+                open_active = (scheme_sign > 0) & (~stopped)
+                newly = open_active & (Q < th)
+                cnt = torch.where(open_active, cnt + newly.float(), torch.zeros_like(cnt))
                 over = (cnt >= h) & open_active
                 t_stop = torch.where(over, torch.full_like(t_stop, float(t)), t_stop)
+                stopped = stopped | over
                 over_keep = over
         else:
             over_keep = None
@@ -377,9 +390,11 @@ def tug_loop(model, X, prompter, add_prompter, K=4, alpha=None, eps=None,
         if use_sub:
             emb_s = att.detach(); z_s = z_t.detach(); Jp_s = J.detach(); pp_s = look.detach()
         else:
-            emb_prev = att.detach(); z_prev = (att - ori).detach() if t == 1 else \
-                (z_t.detach() if 'z_t' in dir() else z_prev)
-            J_prev = J.detach(); p_prev = look.detach()
+            emb_prev = att.detach(); J_prev = J.detach(); p_prev = look.detach()
+            if t == 1:
+                z_prev = (att - ori).detach()
+            elif z_t is not None:
+                z_prev = z_t.detach()
 
         # ---- NAC update (per-step fresh leaf; math identical to the
         #      published single-leaf pattern) ----
@@ -387,7 +402,7 @@ def tug_loop(model, X, prompter, add_prompter, K=4, alpha=None, eps=None,
             l2 = J.sum()
             grad = torch.autograd.grad(l2, ds)[0]
             vel_s = mu * vel_s + alpha * torch.sign(grad)
-            d_s = torch.max(torch.min(ds + vel_s, eps), -eps)
+            d_s = torch.clamp(ds + vel_s, min=-eps, max=eps)
             d_s = torch.max(torch.min(d_s, hi - Xs), lo - Xs)
             delta[idx] = d_s
             vel[idx] = vel_s
@@ -410,11 +425,22 @@ def tug_loop(model, X, prompter, add_prompter, K=4, alpha=None, eps=None,
             l2 = J.sum()
             grad = torch.autograd.grad(l2, dl)[0]
             vel = mu * vel + alpha * torch.sign(grad)
-            d = torch.max(torch.min(dl + vel, eps), -eps)
+            d = torch.clamp(dl + vel, min=-eps, max=eps)
             delta = torch.max(torch.min(d, hi - X), lo - X)
             deltas[:, t] = delta
             if compact and t == 1:
-                deltas[idx, 1] = delta[idx]
+                # capture the subset-local state AFTER the step-1 update:
+                # delta_s = delta^1 (post-update), vel_s = m_1 (post-update);
+                # anchor quantities (z^1, J^1, p^1) are the step-1 QUERY
+                # quantities captured before the update.
+                delta_s = delta[idx]
+                vel_s = vel[idx]
+                emb_s = att.detach()[idx]
+                z_s = (att - X_ori).detach()[idx]
+                Jp_s = J.detach()[idx]
+                pp_s = look.detach()[idx]
+                cnt_s = torch.zeros(idx.numel(), device=device)
+                tstop_s = torch.full((idx.numel(),), float(K), device=device)
             # full-batch stop bookkeeping (reference path)
             if arm in ('gate_u', 'gate_tug') and t >= 2:
                 pass  # handled above via over_keep (t_stop already updated)
@@ -484,6 +510,23 @@ def mode_functional(args, model, prompter, add_prompter):
                anchor_max_diff=anchor, anchor_ok=(anchor == 0.0),
                stop_frac=info['stop_frac'],
                ok=bool(md <= 1e-6 and (pr == pc).all().item() and anchor == 0.0))
+    # forced non-trivial stop mask (every sample stops after t=3): verifies
+    # the TUG-stopped trajectory compaction, not just gate-closed removal
+    forced = torch.full((X_adv.shape[0],), 3.0).cuda()
+    ref_f, _ = tug_loop(model, X_adv, prompter, add_prompter, K=4,
+                        alpha=1/255., eps=4/255., arm='gate_tug',
+                        theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
+                        compact=False, force_stop=(forced,), seed=0)
+    comp_f, _ = tug_loop(model, X_adv, prompter, add_prompter, K=4,
+                         alpha=1/255., eps=4/255., arm='gate_tug',
+                         theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
+                         compact=True, force_stop=(forced,), seed=0)
+    md_f = float((comp_f - ref_f).abs().max())
+    _, prf = defended_acc(model, X_adv, prompter, add_prompter, tt, y, ref_f)
+    _, pcf = defended_acc(model, X_adv, prompter, add_prompter, tt, y, comp_f)
+    out['forced_t3_max_diff'] = md_f
+    out['forced_t3_pred_agree'] = bool((prf == pcf).all().item())
+    out['ok'] = bool(out['ok'] and md_f <= 1e-6 and out['forced_t3_pred_agree'])
     os.makedirs(TUG_DIR, exist_ok=True)
     json.dump(out, open(os.path.join(TUG_DIR, 'functional.json'), 'w'), indent=2)
     print(json.dumps(out, indent=2))
