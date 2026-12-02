@@ -1,0 +1,19 @@
+{
+  "mode": "eb_fresh_eval",
+  "arm": "nac",
+  "tag": "nac_m0.9",
+  "seed": 1,
+  "K": 2,
+  "alpha_def_255": 2.0,
+  "eps_def_255": 4,
+  "eps_att_255": 4,
+  "tau": 0.2,
+  "beta": 2.0,
+  "mu": 0.9,
+  "bs": 64,
+  "n": 8532,
+  "acc_adv": 0.5508673230192217,
+  "acc_defended": 0.5625879043600562,
+  "seconds": 576.0,
+  "note": "fresh subset train[0:9999], main-pipeline per-run semantics (single RNG stream, deterministic_batch_seed OFF), prereg ledger 21 \u00a71.3 branch-B caliber"
+}

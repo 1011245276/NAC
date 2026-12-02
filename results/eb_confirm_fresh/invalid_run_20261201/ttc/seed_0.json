@@ -1,0 +1,19 @@
+{
+  "mode": "eb_fresh_eval",
+  "arm": "ttc",
+  "tag": "ttc",
+  "seed": 0,
+  "K": 2,
+  "alpha_def_255": 2.0,
+  "eps_def_255": 4,
+  "eps_att_255": 4,
+  "tau": 0.2,
+  "beta": 2.0,
+  "mu": 0.9,
+  "bs": 64,
+  "n": 8532,
+  "acc_adv": 0.5157055789967182,
+  "acc_defended": 0.5860290670417253,
+  "seconds": 582.8,
+  "note": "fresh subset train[0:9999], main-pipeline per-run semantics (single RNG stream, deterministic_batch_seed OFF), prereg ledger 21 \u00a71.3 branch-B caliber"
+}
