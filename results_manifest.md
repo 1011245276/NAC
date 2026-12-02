@@ -52,6 +52,44 @@ accuracies. Aggregated per-entry sources are additionally recorded in
 | Gradient-alignment diagnostic (K=4, 1024 samples) | `results/mechanism_diagnostic/` |
 | N-step scaling | `results/nstep/`, `results/nstep_K4/` |
 
+## Official baseline reconciliation (G2b, 2026-12-02)
+
+Four-run reconciliation of the defended-accuracy target against the official TTC
+code base, executed after paper freeze; no GPU experiment beyond these four runs.
+
+- Date: 2026-12-02. Official repo: `Sxing2/CLIP-Test-time-Counterattacks` at
+  commit `793fbff`; this repository at commit `5658ffe` (clean worktree).
+- Protocol: CIFAR-10, PGD-10, eps_att in {1,4}/255, alpha_att = 1/255,
+  eps_def = 4/255, alpha_def = 1/255, tau = 0.2, beta = 2, K = 2, seed = 1,
+  batch size 64 on both sides, one run per point. Batch size 64 (not the
+  official published 256) is an implementation-parameter difference disclosed
+  in the audit records (8 GB GPU).
+- Logs (SHA256 recorded at intake; contents unmodified):
+  | Run | Log path | SHA256 |
+  |---|---|---|
+  | Official, eps=1/255 | `results/g2b_official_reconciliation/pgd_eps_1.0_numsteps_10/ttc_eps_4.0_thres_0.2_beta_2.0_numsteps_2_stepsize_1_seed_1.log` | `d74233f47baf80584dea4ca9d68fdb90e1cdd3b7c930d36ee203a66baf48e426` |
+  | Official, eps=4/255 | `results/g2b_official_reconciliation/pgd_eps_4.0_numsteps_10/ttc_eps_4.0_thres_0.2_beta_2.0_numsteps_2_stepsize_1_seed_1.log` | `c501295d6570e32251e7e5e230b1fa5c991be3f2cd33cc94b97b3d2df048fbe7` |
+  | This repo, eps=1/255 | `results/ea_baseline_check/pgd_eps_1.0/ttc/seed_1.log` | `589bb4b0234aa32b74c183c11d4091e806a4cf11282b4b9cc35357244d139cbe` |
+  | This repo, eps=4/255 | `results/ea_baseline_check/pgd_eps_4.0/ttc/seed_1.log` | `a62305913601889128eeaea3a255b3004f7839bfd85cd2de0f6e51d2fe2c1bc7` |
+- Reconciled defended accuracies: eps=1/255 — official 27.34, this repo 28.89,
+  published 28.75±0.18 (official Tab. 1); eps=4/255 — official 7.27, this repo
+  7.31.
+- Verdict: PASS under the pre-registered results-close criterion (interval
+  overlap OR deviation <= 1 pp, descriptive). eps=4/255: deviation 0.04 pp.
+  eps=1/255: single-run deviation between the two implementations is 1.55 pp,
+  which exceeds the 1 pp threshold; the interval-overlap branch is satisfied
+  (this repo's three-seed interval overlaps the published interval, and the
+  seed-1 value lies inside the published interval). No identical-reproduction
+  wording is permitted: the official pipeline consumes an extra RNG stream
+  per batch (TTC on clean images), so bitwise agreement is not expected.
+- Caution on attribution: the observed deviations are consistent with the
+  disclosed protocol-level differences (independent implementation chain,
+  RNG/batch-order differences, batch size), but the causal contribution of
+  each factor has not been isolated in this reconciliation.
+- Note on the published eps=4/255 appendix value: the official appendix
+  (Tab. 5, 28.51±0.36) uses K=5 counterattack steps as stated in its Sec. 8.2
+  and is therefore not directly comparable with the K=2 runs recorded here.
+
 ## Notes
 
 - Seed 0 of the main table is the archived 2026-09-09 run set. Seeds 1--2 exist

@@ -1,0 +1,12 @@
+2026-12-02 19:37:15,908 - INFO - Namespace(evaluate=True, batch_size=64, num_workers=2, cache='./cache', test_set=['cifar10'], test_attack_type='pgd', test_eps=0.01568627450980392, test_numsteps=10, test_stepsize=0.00392156862745098, model='clip', arch='vit_b32', method='null_patch', name='', prompt_size=30, add_prompt_size=0, root='f:/codex/NAC/nac_project/data', dataset='tinyImageNet', image_size=224, seed=1, victim_resume=None, outdir='g2b_official', tau_thres=0.2, beta=2.0, ttc_eps=4.0, ttc_numsteps=2, ttc_stepsize=1.0)
+2026-12-02 19:37:22,448 - INFO - done loading model.
+2026-12-02 19:37:22,449 - INFO - Evaluate with Attack method: pgd
+2026-12-02 19:45:50,028 - INFO - cifar10:
+	- clean acc.  85.07 (ttc: 81.14)
+	- robust acc. 0.00 (ttc: 7.27)
+2026-12-02 19:45:50,029 - INFO - ===== SUMMARY ACROSS 1 DATASETS =====
+	AVG acc. 85.07 (ttc: 81.14)
+	AVG acc. 0.00 (ttc: 7.27)
+2026-12-02 19:45:50,029 - INFO - ===== SUMMARY ACROSS 1 DATASETS (EXCEPT tinyImageNet) =====
+	AVG acc. 85.07 (ttc: 81.14)
+	AVG acc. 0.00 (ttc: 7.27)
