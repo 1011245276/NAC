@@ -357,7 +357,10 @@ def tug_loop(model, X, prompter, add_prompter, K=4, alpha=None, eps=None,
                 dJ = J - J_prev
             d_rms = torch.norm(dp.flatten(1), dim=1) / SQ_D
             u = dJ / (SQ_D * torch.clamp(d_rms, min=d_min))
-            c = (z_t * z_prev).sum(1) / (z_t.norm(dim=1) * z_prev.norm(dim=1) + 1e-12)
+            # subset path: z_prev is the full-batch anchor from step 1; the
+            # subset-local z^1 anchor is z_s (captured post-query at t=1)
+            zp = z_s if use_sub else z_prev
+            c = (z_t * zp).sum(1) / (z_t.norm(dim=1) * zp.norm(dim=1) + 1e-12)
             u_rec.setdefault(t, []).append(u.detach().tolist())
             c_rec.setdefault(t, []).append(c.detach().tolist())
             Q = u if arm == 'gate_u' else u * torch.relu(c)
@@ -533,45 +536,63 @@ def mode_functional(args, model, prompter, add_prompter):
     return out['ok']
 
 def mode_smoke(args, model, prompter, add_prompter):
-    """n=256; four arms, stop stats, VRAM, compact check (TEST-ONLY theta=0)."""
+    """n=256 in bs=32 chunks (same batching as calibrate); four arms, stop
+    stats, per-batch peak VRAM, compact check (TEST-ONLY theta=0)."""
+    bs = 32
     X, y, tt = get_images(args, 'test', nb=8)
     X_adv = torch.clamp(X + pgd_attack(model, X, y, prompter, add_prompter, tt,
                                        4/255., 1/255.), 0, 1)
-    out = dict(mode='smoke', n=int(X.shape[0]), theta=TEST_ONLY_THETA, K=4,
+    n = int(X.shape[0])
+    out = dict(mode='smoke', n=n, batch_size=bs, theta=TEST_ONLY_THETA, K=4,
                attack='zero-init PGD-10 eps=4/255 alpha=1/255 (paired across arms)',
                arms={}, vram_mb=0.)
     for arm in ['fixedK', 'gate', 'gate_u', 'gate_tug']:
         torch.cuda.reset_peak_memory_stats()
         t0 = time.time()
-        d, info = tug_loop(model, X_adv, prompter, add_prompter, K=4,
-                           alpha=1/255., eps=4/255., arm=arm,
-                           theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
-                           compact=False, seed=0)
-        acc, _ = defended_acc(model, X_adv, prompter, add_prompter, tt, y, d)
+        acc_sum = 0.; saved = 0.; stop_sum = 0.; open_sum = 0.; mios = []
+        for i in range(0, n, bs):
+            xb, yb = X_adv[i:i+bs], y[i:i+bs]
+            d, info = tug_loop(model, xb, prompter, add_prompter, K=4,
+                               alpha=1/255., eps=4/255., arm=arm,
+                               theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
+                               compact=False, seed=0)
+            acc, _ = defended_acc(model, xb, prompter, add_prompter, tt, yb, d)
+            acc_sum += acc * xb.shape[0]
+            saved += info['saved_iters']
+            stop_sum += info['stop_frac'] * xb.shape[0]
+            open_sum += info['open_frac'] * xb.shape[0]
+            if info['mean_iters_open'] is not None:
+                mios.append(info['mean_iters_open'])
+        acc = acc_sum / n
         vram = torch.cuda.max_memory_allocated() / 1024**2
-        out['arms'][arm] = dict(acc=round(acc, 2), open_frac=info['open_frac'],
-                                stop_frac=info['stop_frac'],
-                                saved_iters=info['saved_iters'],
-                                mean_iters_open=info['mean_iters_open'],
+        out['arms'][arm] = dict(acc=round(acc, 2), open_frac=round(open_sum / n, 4),
+                                stop_frac=round(stop_sum / n, 4),
+                                saved_iters=saved,
+                                mean_iters_open=(sum(mios) / len(mios)) if mios else None,
                                 vram_mb=round(vram, 1), secs=round(time.time()-t0, 1))
         out['vram_mb'] = max(out['vram_mb'], vram)
-        print(f"  {arm:<9} acc={acc:.2f} stop={info['stop_frac']:.3f} "
-              f"saved={info['saved_iters']:.0f} vram={vram:.0f}MB")
-    ref, info = tug_loop(model, X_adv, prompter, add_prompter, K=4,
-                         alpha=1/255., eps=4/255., arm='gate_tug',
-                         theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
-                         compact=False, seed=0)
-    comp, _ = tug_loop(model, X_adv, prompter, add_prompter, K=4,
-                       alpha=1/255., eps=4/255., arm='gate_tug',
-                       theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
-                       compact=True, force_stop=(torch.tensor(info['t_stop']).cuda(),),
-                       seed=0)
-    md = float((comp - ref).abs().max())
-    _, pr = defended_acc(model, X_adv, prompter, add_prompter, tt, y, ref)
-    _, pc = defended_acc(model, X_adv, prompter, add_prompter, tt, y, comp)
+        print(f"  {arm:<9} acc={acc:.2f} stop={stop_sum / n:.3f} "
+              f"saved={saved:.0f} vram={vram:.0f}MB", flush=True)
+    # compact correctness check, chunked identically (per-chunk forced mask)
+    md = 0.; agree = True
+    for i in range(0, n, bs):
+        xb, yb = X_adv[i:i+bs], y[i:i+bs]
+        ref, info = tug_loop(model, xb, prompter, add_prompter, K=4,
+                             alpha=1/255., eps=4/255., arm='gate_tug',
+                             theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
+                             compact=False, seed=0)
+        comp, _ = tug_loop(model, xb, prompter, add_prompter, K=4,
+                           alpha=1/255., eps=4/255., arm='gate_tug',
+                           theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
+                           compact=True, force_stop=(torch.tensor(info['t_stop']).cuda(),),
+                           seed=0)
+        md = max(md, float((comp - ref).abs().max()))
+        _, pr = defended_acc(model, xb, prompter, add_prompter, tt, yb, ref)
+        _, pc = defended_acc(model, xb, prompter, add_prompter, tt, yb, comp)
+        agree = agree and bool((pr == pc).all().item())
     out['compact_max_diff'] = md
-    out['compact_pred_agree'] = bool((pr == pc).all().item())
-    out['ok'] = bool(md <= 1e-6 and out['compact_pred_agree'] and out['vram_mb'] < 6500)
+    out['compact_pred_agree'] = agree
+    out['ok'] = bool(md <= 1e-6 and agree and out['vram_mb'] < 6500)
     os.makedirs(TUG_DIR, exist_ok=True)
     json.dump(out, open(os.path.join(TUG_DIR, 'smoke.json'), 'w'), indent=2)
     print(json.dumps({k: v for k, v in out.items() if k != 'arms'}, indent=2))
