@@ -605,8 +605,16 @@ def mode_calibrate(args, model, prompter, add_prompter):
     the owner commits results/tug/tug_thresholds.json."""
     K = 4
     X, y, tt = get_images(args, 'calib', nb=None)
-    X_adv = torch.clamp(X + pgd_attack(model, X, y, prompter, add_prompter, tt,
-                                       4/255., 1/255.), 0, 1)
+    # chunked adversarial generation: pgd_attack on the full 9999-image tensor
+    # OOMs on the 8GB card; pgd_attack is zero-init deterministic, so bs=32
+    # chunks are per-sample identical to the single-batch computation
+    adv_chunks = []
+    for i in range(0, X.shape[0], 32):
+        xc, yc = X[i:i+32], y[i:i+32]
+        adv_chunks.append(torch.clamp(xc + pgd_attack(model, xc, yc, prompter,
+                                                      add_prompter, tt,
+                                                      4/255., 1/255.), 0, 1))
+    X_adv = torch.cat(adv_chunks, 0)
     # ---- distribution pass (theta=-1e9: no stopping) ----
     u_by_t, c_by_t = {2: [], 3: []}, {2: [], 3: []}
     bs = 32
@@ -680,6 +688,24 @@ def mode_gt(args, model, prompter, add_prompter, which):
     os.makedirs(TUG_DIR, exist_ok=True)
     results = dict(mode=which, K=K, thresholds=th, arms={})
 
+    adv_cache = {}
+    def adv_cache_get(eps_att, alpha_att):
+        """Chunked zero-init PGD generation, cached by (eps, alpha): pgd_attack
+        on the full 10000-image tensor OOMs on the 8GB card, and the attack is
+        zero-init deterministic, so bs=32 chunks are per-sample identical to
+        the single-batch computation and reusable across arms/seeds."""
+        key = (eps_att, alpha_att)
+        if key not in adv_cache:
+            X, y, tt = get_images(args, 'test', nb=None)
+            chunks = []
+            for i in range(0, X.shape[0], 32):
+                xc, yc = X[i:i+32], y[i:i+32]
+                chunks.append(torch.clamp(
+                    xc + pgd_attack(model, xc, yc, prompter, add_prompter, tt,
+                                    eps_att, alpha_att), 0, 1))
+            adv_cache[key] = torch.cat(chunks, 0)
+        return adv_cache[key]
+
     def theta_kwargs(arm):
         if arm == 'gate_u':
             return dict(theta_u=th['theta_u'], theta_q=0.0, theta_3=None)
@@ -689,8 +715,7 @@ def mode_gt(args, model, prompter, add_prompter, which):
 
     def run_arm(arm, seed, eps_att, alpha_att, clean=False):
         X, y, tt = get_images(args, 'test', nb=None)
-        X_adv = X if clean else torch.clamp(
-            X + pgd_attack(model, X, y, prompter, add_prompter, tt, eps_att, alpha_att), 0, 1)
+        X_adv = X if clean else adv_cache_get(eps_att, alpha_att)
         kw = theta_kwargs(arm) if arm in ('gate_u', 'gate_tug') else dict(
             theta_u=0.0, theta_q=0.0, theta_3=None)
         accs, cov = [], dict(frac_closed=0., entered_frac=0., stop_frac=0.,
@@ -739,8 +764,12 @@ def mode_gt(args, model, prompter, add_prompter, which):
                 print(f"  gt3 seed{seed} {arm:<9} clean_defended={r['acc']:.2f}")
     elif which == 'gt4':
         X, y, tt = get_images(args, 'test', nb=8)
-        X_adv = torch.clamp(X + pgd_attack(model, X, y, prompter, add_prompter,
-                                           tt, 4/255., 1/255.), 0, 1)
+        chunks = []
+        for i in range(0, X.shape[0], 32):
+            xc, yc = X[i:i+32], y[i:i+32]
+            chunks.append(torch.clamp(xc + pgd_attack(model, xc, yc, prompter,
+                                                      add_prompter, tt, 4/255., 1/255.), 0, 1))
+        X_adv = torch.cat(chunks, 0)
         groups = {}
         for gname, kw in [('B', dict(arm='gate', compact=False, batch_gax=False)),
                           ('B+GAX', dict(arm='gate', compact=False, batch_gax=True)),
