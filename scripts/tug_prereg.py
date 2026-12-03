@@ -201,7 +201,9 @@ def get_images(args, split, nb):
         if nb is not None and i >= nb:
             break
         ims.append(im); tgs.append(tg)
-    X, y = torch.cat(ims).cuda(), torch.cat(tgs).cuda()
+    # CPU-resident full sets (224x224 float32: 10000 imgs ~ 6GB -- must NOT
+    # live on the 8GB GPU); callers move bs=32 chunks to CUDA on demand
+    X, y = torch.cat(ims), torch.cat(tgs)
     test_dataset, _ = load_val_dataset(args, 'cifar10')
     texts = get_text_prompts_val([test_dataset], ['cifar10'])[0]
     tt = __import__('replace').clip.tokenize(texts).cuda()
@@ -483,7 +485,7 @@ def load_thresholds():
 def mode_functional(args, model, prompter, add_prompter):
     """n=32; compact-correctness with a forced stop mask (TEST-ONLY theta=0)."""
     X, y, tt = get_images(args, 'test', nb=1)
-    X, y = X[:32], y[:32]
+    X, y = X[:32].cuda(), y[:32].cuda()
     X_adv = torch.clamp(X + pgd_attack(model, X, y, prompter, add_prompter, tt,
                                        4/255., 1/255.), 0, 1)
     ref, info = tug_loop(model, X_adv, prompter, add_prompter, K=4,
@@ -540,8 +542,13 @@ def mode_smoke(args, model, prompter, add_prompter):
     stats, per-batch peak VRAM, compact check (TEST-ONLY theta=0)."""
     bs = 32
     X, y, tt = get_images(args, 'test', nb=8)
-    X_adv = torch.clamp(X + pgd_attack(model, X, y, prompter, add_prompter, tt,
-                                       4/255., 1/255.), 0, 1)
+    adv_chunks = []
+    for i in range(0, X.shape[0], bs):
+        xc, yc = X[i:i+bs].cuda(), y[i:i+bs].cuda()
+        adv_chunks.append(torch.clamp(xc + pgd_attack(model, xc, yc, prompter,
+                                                      add_prompter, tt,
+                                                      4/255., 1/255.), 0, 1).cpu())
+    X_adv = torch.cat(adv_chunks, 0)
     n = int(X.shape[0])
     out = dict(mode='smoke', n=n, batch_size=bs, theta=TEST_ONLY_THETA, K=4,
                attack='zero-init PGD-10 eps=4/255 alpha=1/255 (paired across arms)',
@@ -551,7 +558,7 @@ def mode_smoke(args, model, prompter, add_prompter):
         t0 = time.time()
         acc_sum = 0.; saved = 0.; stop_sum = 0.; open_sum = 0.; mios = []
         for i in range(0, n, bs):
-            xb, yb = X_adv[i:i+bs], y[i:i+bs]
+            xb, yb = X_adv[i:i+bs].cuda(), y[i:i+bs].cuda()
             d, info = tug_loop(model, xb, prompter, add_prompter, K=4,
                                alpha=1/255., eps=4/255., arm=arm,
                                theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
@@ -576,7 +583,7 @@ def mode_smoke(args, model, prompter, add_prompter):
     # compact correctness check, chunked identically (per-chunk forced mask)
     md = 0.; agree = True
     for i in range(0, n, bs):
-        xb, yb = X_adv[i:i+bs], y[i:i+bs]
+        xb, yb = X_adv[i:i+bs].cuda(), y[i:i+bs].cuda()
         ref, info = tug_loop(model, xb, prompter, add_prompter, K=4,
                              alpha=1/255., eps=4/255., arm='gate_tug',
                              theta_u=TEST_ONLY_THETA, theta_q=TEST_ONLY_THETA,
@@ -606,21 +613,24 @@ def mode_calibrate(args, model, prompter, add_prompter):
     K = 4
     X, y, tt = get_images(args, 'calib', nb=None)
     # chunked adversarial generation: pgd_attack on the full 9999-image tensor
-    # OOMs on the 8GB card; pgd_attack is zero-init deterministic, so bs=32
-    # chunks are per-sample identical to the single-batch computation
-    adv_chunks = []
-    for i in range(0, X.shape[0], 32):
-        xc, yc = X[i:i+32], y[i:i+32]
-        adv_chunks.append(torch.clamp(xc + pgd_attack(model, xc, yc, prompter,
-                                                      add_prompter, tt,
-                                                      4/255., 1/255.), 0, 1))
-    X_adv = torch.cat(adv_chunks, 0)
+    # OOMs on the 8GB card (224x224 float32 x 9999 ~ 6GB); pgd_attack is
+    # zero-init deterministic, so bs=32 chunks are per-sample identical to the
+    # single-batch computation. X_adv is filled in place on CPU (peak RAM
+    # ~12GB: X + X_adv), then X is freed.
+    n_calib = int(X.shape[0])
+    X_adv = torch.empty(n_calib, *X.shape[1:])
+    for i in range(0, n_calib, 32):
+        xc, yc = X[i:i+32].cuda(), y[i:i+32].cuda()
+        X_adv[i:i+32] = torch.clamp(xc + pgd_attack(model, xc, yc, prompter,
+                                                    add_prompter, tt,
+                                                    4/255., 1/255.), 0, 1).cpu()
+    del X, y
     # ---- distribution pass (theta=-1e9: no stopping) ----
     u_by_t, c_by_t = {2: [], 3: []}, {2: [], 3: []}
     bs = 32
     for i in range(0, X_adv.shape[0], bs):
-        d, info = tug_loop(model, X_adv[i:i+bs], prompter, add_prompter, K=K,
-                           alpha=1/255., eps=4/255., arm='gate_tug',
+        d, info = tug_loop(model, X_adv[i:i+bs].cuda(), prompter, add_prompter,
+                           K=K, alpha=1/255., eps=4/255., arm='gate_tug',
                            theta_u=-1e9, theta_q=-1e9, compact=False, seed=0)
         for t in (2, 3):
             u_by_t[t].extend(info['u_log'].get(t, []))
@@ -635,7 +645,8 @@ def mode_calibrate(args, model, prompter, add_prompter):
     use_independent = bool(med_diff > 0.5 * pooled_iqr)
     theta_2 = q(Q2, 0.3); theta_3 = q(Q3, 0.3); theta_Q = q(torch.cat([Q2, Q3]), 0.3)
     # ---- timing pass with the PROPOSED theta (realistic stop rates) ----
-    Xs, ys = X_adv[:256], y[:256]
+    # batches pre-uploaded to CUDA so H2D transfer is outside the timed window
+    Xs = [X_adv[i:i+bs].cuda() for i in range(0, 256, bs)]
     kw_tug = (dict(theta_u=0.0, theta_q=theta_2, theta_3=theta_3)
               if use_independent else dict(theta_u=0.0, theta_q=theta_Q))
     groups = {}
@@ -645,8 +656,7 @@ def mode_calibrate(args, model, prompter, add_prompter):
                       ('D-compact', dict(arm='gate_tug', compact=True, batch_gax=True))]:
         per_batch = []
         for r in range(3):
-            for i in range(0, 256, 32):
-                xb = Xs[i:i+32]
+            for xb in Xs:
                 torch.cuda.synchronize(); t0 = time.time()
                 tug_loop(model, xb, prompter, add_prompter, K=K,
                          alpha=1/255., eps=4/255., seed=0, **kw_tug, **kw)
@@ -663,7 +673,7 @@ def mode_calibrate(args, model, prompter, add_prompter):
             boots.append(sum(stats[i] for i in ii)/n)
         return dict(mean=round(sum(stats)/n, 4), ci_lo=round(sorted(boots)[50], 4),
                     measurable=bool(sorted(boots)[50] > 0))
-    out = dict(mode='calibrate', n_calib=int(X.shape[0]), K=K,
+    out = dict(mode='calibrate', n_calib=n_calib, K=K,
                provenance='CIFAR-10 train[0:9999]; existing E-B fresh-eval history, disclosed',
                Q2_median=float(Q2.median()), Q3_median=float(Q3.median()),
                median_diff=round(med_diff, 6), pooled_iqr=round(pooled_iqr, 6),
@@ -688,21 +698,25 @@ def mode_gt(args, model, prompter, add_prompter, which):
     os.makedirs(TUG_DIR, exist_ok=True)
     results = dict(mode=which, K=K, thresholds=th, arms={})
 
+    # CPU-resident test set (224x224 float32 x 10000 ~ 6GB: must not be a GPU
+    # tensor); streamed to CUDA in bs=32 chunks everywhere below
+    X, y, tt = get_images(args, 'test', nb=None)
+
     adv_cache = {}
     def adv_cache_get(eps_att, alpha_att):
-        """Chunked zero-init PGD generation, cached by (eps, alpha): pgd_attack
-        on the full 10000-image tensor OOMs on the 8GB card, and the attack is
-        zero-init deterministic, so bs=32 chunks are per-sample identical to
-        the single-batch computation and reusable across arms/seeds."""
+        """Chunked zero-init PGD generation, cached by (eps, alpha) on CPU.
+        The attack is zero-init deterministic, so bs=32 chunks are per-sample
+        identical to the single-batch computation and reusable across
+        arms/seeds. Caller should pop the entry once a config is finished
+        (RAM budget: 23.8GB total)."""
         key = (eps_att, alpha_att)
         if key not in adv_cache:
-            X, y, tt = get_images(args, 'test', nb=None)
             chunks = []
             for i in range(0, X.shape[0], 32):
-                xc, yc = X[i:i+32], y[i:i+32]
+                xc, yc = X[i:i+32].cuda(), y[i:i+32].cuda()
                 chunks.append(torch.clamp(
                     xc + pgd_attack(model, xc, yc, prompter, add_prompter, tt,
-                                    eps_att, alpha_att), 0, 1))
+                                    eps_att, alpha_att), 0, 1).cpu())
             adv_cache[key] = torch.cat(chunks, 0)
         return adv_cache[key]
 
@@ -714,7 +728,6 @@ def mode_gt(args, model, prompter, add_prompter, which):
         return dict(theta_u=0.0, theta_q=th['theta_Q'], theta_3=None)
 
     def run_arm(arm, seed, eps_att, alpha_att, clean=False):
-        X, y, tt = get_images(args, 'test', nb=None)
         X_adv = X if clean else adv_cache_get(eps_att, alpha_att)
         kw = theta_kwargs(arm) if arm in ('gate_u', 'gate_tug') else dict(
             theta_u=0.0, theta_q=0.0, theta_3=None)
@@ -722,10 +735,10 @@ def mode_gt(args, model, prompter, add_prompter, which):
                              saved_iters=0., mean_iters_open=None)
         open_iters, n_open = [], 0
         for i in range(0, X_adv.shape[0], 32):
-            d, info = tug_loop(model, X_adv[i:i+32], prompter, add_prompter,
+            xb, yb = X_adv[i:i+32].cuda(), y[i:i+32].cuda()
+            d, info = tug_loop(model, xb, prompter, add_prompter,
                                K=K, alpha=1/255., eps=4/255., arm=arm, seed=seed, **kw)
-            acc, _ = defended_acc(model, X_adv[i:i+32], prompter, add_prompter,
-                                  tt, y[i:i+32], d)
+            acc, _ = defended_acc(model, xb, prompter, add_prompter, tt, yb, d)
             accs.append(acc)
             cov['frac_closed'] += info['frac_closed']
             cov['entered_frac'] += info['entered_frac']
@@ -745,7 +758,8 @@ def mode_gt(args, model, prompter, add_prompter, which):
                 r = run_arm(arm, seed, 4/255., 1/255.)
                 results['arms'].setdefault(arm, {})[f'seed{seed}'] = r
                 print(f"  gt1 seed{seed} {arm:<9} acc={r['acc']:.2f} "
-                      f"stop={r['coverage']['stop_frac']:.3f}")
+                      f"stop={r['coverage']['stop_frac']:.3f}", flush=True)
+        adv_cache.pop((4/255., 1/255.), None)   # release ~6GB CPU cache
     elif which == 'gt2':
         for eps_att, alpha_att, name in [(1/255., 1/255., 'eps1_ttcproto'),
                                          (2/255., 1/255., 'eps2_ttcproto'),
@@ -755,21 +769,25 @@ def mode_gt(args, model, prompter, add_prompter, which):
                 r = run_arm(arm, 0, eps_att, alpha_att)
                 results['arms'].setdefault(arm, {})[name] = r
                 print(f"  gt2 {name} {arm:<9} acc={r['acc']:.2f} "
-                      f"entered={r['coverage']['entered_frac']:.3f}")
+                      f"entered={r['coverage']['entered_frac']:.3f}", flush=True)
+            adv_cache.pop((eps_att, alpha_att), None)   # one config cached at a time
     elif which == 'gt3':
         for seed in (0, 1, 2):
             for arm in ['gate', 'gate_tug']:
                 r = run_arm(arm, seed, None, None, clean=True)
                 results['arms'].setdefault(arm, {})[f'seed{seed}'] = r
-                print(f"  gt3 seed{seed} {arm:<9} clean_defended={r['acc']:.2f}")
+                print(f"  gt3 seed{seed} {arm:<9} clean_defended={r['acc']:.2f}",
+                      flush=True)
     elif which == 'gt4':
-        X, y, tt = get_images(args, 'test', nb=8)
-        chunks = []
-        for i in range(0, X.shape[0], 32):
-            xc, yc = X[i:i+32], y[i:i+32]
-            chunks.append(torch.clamp(xc + pgd_attack(model, xc, yc, prompter,
-                                                      add_prompter, tt, 4/255., 1/255.), 0, 1))
-        X_adv = torch.cat(chunks, 0)
+        # 256-image timing set, pre-uploaded in CUDA chunks (H2D outside the
+        # timed window)
+        adv_chunks = []
+        for i in range(0, 256, 32):
+            xc, yc = X[i:i+32].cuda(), y[i:i+32].cuda()
+            adv_chunks.append(torch.clamp(xc + pgd_attack(model, xc, yc, prompter,
+                                                          add_prompter, tt,
+                                                          4/255., 1/255.), 0, 1))
+        Xs = adv_chunks
         groups = {}
         for gname, kw in [('B', dict(arm='gate', compact=False, batch_gax=False)),
                           ('B+GAX', dict(arm='gate', compact=False, batch_gax=True)),
@@ -777,8 +795,7 @@ def mode_gt(args, model, prompter, add_prompter, which):
                           ('D-compact', dict(arm='gate_tug', compact=True, batch_gax=True))]:
             per_batch = []
             for r in range(3):
-                for i in range(0, 256, 32):
-                    xb = X_adv[i:i+32]
+                for xb in Xs:
                     torch.cuda.synchronize(); t0 = time.time()
                     tug_loop(model, xb, prompter, add_prompter, K=K,
                              alpha=1/255., eps=4/255., seed=0, **theta_kwargs('gate_tug'), **kw)
