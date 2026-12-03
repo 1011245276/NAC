@@ -1,0 +1,50 @@
+{
+  "mode": "smoke",
+  "n": 256,
+  "batch_size": 32,
+  "theta": 0.0,
+  "K": 4,
+  "attack": "zero-init PGD-10 eps=4/255 alpha=1/255 (paired across arms)",
+  "arms": {
+    "fixedK": {
+      "acc": 29.3,
+      "open_frac": 1.0,
+      "stop_frac": 0.0,
+      "saved_iters": 0.0,
+      "mean_iters_open": 4.0,
+      "vram_mb": 2725.7,
+      "secs": 23.2
+    },
+    "gate": {
+      "acc": 28.91,
+      "open_frac": 0.9922,
+      "stop_frac": 0.0,
+      "saved_iters": 0.0,
+      "mean_iters_open": 4.0,
+      "vram_mb": 2725.7,
+      "secs": 18.0
+    },
+    "gate_u": {
+      "acc": 28.91,
+      "open_frac": 0.9922,
+      "stop_frac": 0.0,
+      "saved_iters": 0.0,
+      "mean_iters_open": 4.0,
+      "vram_mb": 2745.3,
+      "secs": 18.4
+    },
+    "gate_tug": {
+      "acc": 28.91,
+      "open_frac": 0.9922,
+      "stop_frac": 0.0,
+      "saved_iters": 0.0,
+      "mean_iters_open": 4.0,
+      "vram_mb": 2746.4,
+      "secs": 16.9
+    }
+  },
+  "vram_mb": 2746.36669921875,
+  "compact_max_diff": 0.0,
+  "compact_pred_agree": true,
+  "ok": true
+}

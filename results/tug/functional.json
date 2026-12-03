@@ -1,0 +1,13 @@
+{
+  "mode": "functional",
+  "n": 32,
+  "theta": 0.0,
+  "compact_max_diff": 0.0,
+  "pred_agree": true,
+  "anchor_max_diff": 0.0,
+  "anchor_ok": true,
+  "stop_frac": 0.0,
+  "ok": true,
+  "forced_t3_max_diff": 0.0,
+  "forced_t3_pred_agree": true
+}
