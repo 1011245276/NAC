@@ -633,8 +633,11 @@ def mode_calibrate(args, model, prompter, add_prompter):
                            K=K, alpha=1/255., eps=4/255., arm='gate_tug',
                            theta_u=-1e9, theta_q=-1e9, compact=False, seed=0)
         for t in (2, 3):
-            u_by_t[t].extend(info['u_log'].get(t, []))
-            c_by_t[t].extend(info['c_log'].get(t, []))
+            # u_log/c_log are per-step lists of per-batch value lists -> flatten
+            for uvals, cvals in zip(info['u_log'].get(t, []),
+                                    info['c_log'].get(t, [])):
+                u_by_t[t].extend(uvals)
+                c_by_t[t].extend(cvals)
     Q2 = torch.tensor([u * max(0., c) for u, c in zip(u_by_t[2], c_by_t[2])])
     Q3 = torch.tensor([u * max(0., c) for u, c in zip(u_by_t[3], c_by_t[3])])
     grid = [0.2, 0.3, 0.4, 0.5]
