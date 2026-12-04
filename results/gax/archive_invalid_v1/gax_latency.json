@@ -1,0 +1,68 @@
+{
+  "mode": "latency",
+  "batch_size": 32,
+  "n_batches": 20,
+  "reps": 3,
+  "Ks": [
+    2,
+    4
+  ],
+  "rows": [
+    {
+      "traffic": "closed(clean)",
+      "frac_closed": 1.0,
+      "K": 2,
+      "impl": "full",
+      "ms_per_image": 36.55
+    },
+    {
+      "traffic": "closed(clean)",
+      "frac_closed": 1.0,
+      "K": 2,
+      "impl": "gax",
+      "ms_per_image": 12.51
+    },
+    {
+      "traffic": "closed(clean)",
+      "frac_closed": 1.0,
+      "K": 4,
+      "impl": "full",
+      "ms_per_image": 86.62
+    },
+    {
+      "traffic": "closed(clean)",
+      "frac_closed": 1.0,
+      "K": 4,
+      "impl": "gax",
+      "ms_per_image": 13.36
+    },
+    {
+      "traffic": "open(adv std)",
+      "frac_closed": 0.0117,
+      "K": 2,
+      "impl": "full",
+      "ms_per_image": 41.96
+    },
+    {
+      "traffic": "open(adv std)",
+      "frac_closed": 0.0117,
+      "K": 2,
+      "impl": "gax",
+      "ms_per_image": 41.99
+    },
+    {
+      "traffic": "open(adv std)",
+      "frac_closed": 0.0117,
+      "K": 4,
+      "impl": "full",
+      "ms_per_image": 86.81
+    },
+    {
+      "traffic": "open(adv std)",
+      "frac_closed": 0.0117,
+      "K": 4,
+      "impl": "gax",
+      "ms_per_image": 87.2
+    }
+  ]
+}
