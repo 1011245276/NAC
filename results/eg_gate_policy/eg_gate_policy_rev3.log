@@ -1,0 +1,33 @@
+[E-GP rev3] generating eps2_a=e adversarial stream, n=1024...
+[E-GP rev3] adv_acc=0.00
+  [branch] d= 0 acc_open= 39.36 acc_closed=  0.29 (61.3s)
+  [branch] d= 1 acc_open= 38.87 acc_closed=  0.39 (72.6s)
+  [branch] d= 2 acc_open= 37.70 acc_closed=  0.29 (45.3s)
+  [branch] d= 3 acc_open= 37.89 acc_closed=  0.39 (45.4s)
+  [branch] d= 4 acc_open= 38.48 acc_closed=  0.29 (44.7s)
+  [branch] d= 5 acc_open= 40.72 acc_closed=  0.39 (39.2s)
+  [branch] d= 6 acc_open= 36.52 acc_closed=  0.29 (48.8s)
+  [branch] d= 7 acc_open= 39.84 acc_closed=  0.39 (50.0s)
+  [branch] d= 8 acc_open= 39.45 acc_closed=  0.29 (45.3s)
+  [branch] d= 9 acc_open= 37.11 acc_closed=  0.29 (45.2s)
+  [branch] d=10 acc_open= 38.67 acc_closed=  0.10 (41.6s)
+  [branch] d=11 acc_open= 41.41 acc_closed=  0.29 (50.0s)
+  [branch] d=12 acc_open= 37.70 acc_closed=  0.29 (40.7s)
+  [branch] d=13 acc_open= 38.67 acc_closed=  0.39 (44.3s)
+  [branch] d=14 acc_open= 37.70 acc_closed=  0.49 (45.0s)
+  [branch] d=15 acc_open= 38.09 acc_closed=  0.20 (42.1s)
+  [branch] d=16 acc_open= 36.62 acc_closed=  0.29 (43.8s)
+  [branch] d=17 acc_open= 37.99 acc_closed=  0.39 (65.2s)
+  [branch] d=18 acc_open= 39.06 acc_closed=  0.39 (44.4s)
+  [branch] d=19 acc_open= 38.18 acc_closed=  0.39 (63.3s)
+[E-GP rev3] branch records done (978.5s); deriving 5 arms offline...
+[E-GP rev3] baseline: acc mean=37.212 range=[35.06,40.33] max-min=5.273pp gate_flip=201/1024 flip_total=818 open=976-994
+[E-GP rev3] fail_open: acc mean=38.247 range=[36.33,41.21] max-min=4.883pp gate_flip=46/1024 flip_total=122 open=1014-1020
+[E-GP rev3] fail_closed: acc mean=30.664 range=[29.20,33.69] max-min=4.492pp gate_flip=589/1024 flip_total=3580 open=786-819
+[E-GP rev3] arb2: acc mean=38.008 range=[36.13,41.02] max-min=4.883pp gate_flip=67/1024 flip_total=269 open=1006-1014
+[E-GP rev3] AND2: acc mean=36.338 range=[34.38,39.55] max-min=5.176pp gate_flip=241/1024 flip_total=1174 open=949-973
+[E-GP rev3] crosscheck vs rev1 (4dp): baseline=True, fail_open=True, fail_closed=True, arb2=True
+[E-GP rev3] baseline vs E-G match_4dp: True
+[E-GP rev3] unit_test: {'threshold025_disagree': 0, 'boundary_samples_0p25': 0, 'note': 'fail_open mask vs TTC threshold-0.25 (inclusive s<=0.25), per-sample mask equality on RAW floats; boundary = s within 1e-6 of 0.25'}
+saved -> results\eg_gate_policy\gate_policy_rev3.json
+[E-GP rev3 total] 979.0s

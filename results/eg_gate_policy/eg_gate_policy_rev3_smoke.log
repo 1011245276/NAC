@@ -1,0 +1,15 @@
+[E-GP rev3] generating eps2_a=e adversarial stream, n=32...
+[E-GP rev3] adv_acc=0.00
+  [branch] d= 0 acc_open= 50.00 acc_closed=  0.00 (2.2s)
+  [branch] d= 1 acc_open= 40.62 acc_closed=  0.00 (2.4s)
+  [branch] d= 2 acc_open= 40.62 acc_closed=  0.00 (3.9s)
+[E-GP rev3] branch records done (8.5s); deriving 5 arms offline...
+[E-GP rev3] baseline: acc mean=42.708 range=[37.50,50.00] max-min=12.500pp gate_flip=2/32 flip_total=3 open=31-32
+[E-GP rev3] fail_open: acc mean=43.750 range=[40.62,50.00] max-min=9.375pp gate_flip=0/32 flip_total=0 open=32-32
+[E-GP rev3] fail_closed: acc mean=35.417 range=[34.38,37.50] max-min=3.125pp gate_flip=8/32 flip_total=10 open=25-27
+[E-GP rev3] arb2: acc mean=42.708 range=[37.50,50.00] max-min=12.500pp gate_flip=1/32 flip_total=1 open=31-32
+[E-GP rev3] AND2: acc mean=42.708 range=[37.50,50.00] max-min=12.500pp gate_flip=3/32 flip_total=3 open=30-31
+[E-GP rev3] crosscheck vs rev1 (4dp): baseline=False, fail_open=False, fail_closed=False, arb2=False
+[E-GP rev3] unit_test: {'threshold025_disagree': 0, 'boundary_samples_0p25': 0, 'note': 'fail_open mask vs TTC threshold-0.25 (inclusive s<=0.25), per-sample mask equality on RAW floats; boundary = s within 1e-6 of 0.25'}
+saved -> results\eg_gate_policy\gate_policy_rev3_smoke.json
+[E-GP rev3 total] 8.6s
