@@ -13,7 +13,7 @@ official MAC code and the NAC-harness port evaluate on the *identical* sample se
 Labels index into MAC's `dtd_classes` order (alphabetical, 47 texture names) so that
 the class->text-prompt mapping ("A photo of a {}.") matches MAC's evaluation.
 
-Output: <out_json> (default: F:/codex/NAC/data/dtd/split_zhou_DescribableTextures.json)
+Output: <out_json> (default: F:/codex/NAC/nac_project/data/dtd/split_zhou_DescribableTextures.json)
 """
 import argparse
 import json
@@ -47,10 +47,10 @@ def read_split(labels_path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--dtd_root', default='F:/codex/NAC/data/dtd')
+    ap.add_argument('--dtd_root', default='F:/codex/NAC/nac_project/data/dtd')
     ap.add_argument('--partition', type=int, default=1)
     ap.add_argument('--out_json',
-                    default='F:/codex/NAC/data/dtd/split_zhou_DescribableTextures.json')
+                    default='F:/codex/NAC/nac_project/data/dtd/split_zhou_DescribableTextures.json')
     args = ap.parse_args()
 
     labels_dir = os.path.join(args.dtd_root, 'dtd', 'labels')
