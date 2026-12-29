@@ -51,6 +51,9 @@ accuracies. Aggregated per-entry sources are additionally recorded in
 | Mechanism controls, panel B (step-size / displacement) | `results/mu_scan/`, `results/ea_ttc_displacement/`, `results/optimizers_stepsize/` |
 | Gradient-alignment diagnostic (K=4, 1024 samples) | `results/mechanism_diagnostic/` |
 | N-step scaling | `results/nstep/`, `results/nstep_K4/` |
+| NAC+DOC combination pilot (14.83%, single seed 0, 2026-10-12, bs=32; non-additivity evidence, not a headline claim) | `results/nac_doc_pilot/pgd_eps_4.0/{nac_doc_m0.9,doc}/seed_0.log` |
+| NAC+DOC component ablation pilot (gate 14.97% / norm 17.17% / orth 17.37%, single seed 0) | `results/nac_doc_abl/pgd_eps_4.0/{nac_doc_gate,nac_doc_norm,nac_doc_orth}/seed_0.log` |
+| Gate-diagnostic statistics (s for clean / adversarial families; gate-off probe CIFAR-10) | `results/_diag_grid/gate_off_probe_main.json`, `results/_diag_grid/grid_e4r.json`; harmful-vs-harmless separation: `results/phase1_5/separability_verdict.json`, `results/_diag_s_curve/s_curve_cifar10.json` |
 
 ## Official baseline reconciliation (G2b, 2026-12-02)
 

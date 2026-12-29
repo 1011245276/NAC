@@ -1,5 +1,6 @@
 {
   "_meta": {
+    "_note": "Aggregated convenience file, partially stale (2026-06 generation). Do not cite aggregates directly: recompute from the per-run logs listed in results_manifest.md. Known drift: the eps=4/255 NAC six-dataset average is 12.05 here vs 12.07 recomputed from logs (the paper uses 12.07; DTD cell from results/dtd_eps4_fair, ImageNet cell from results/imagenet_full 2026-06 generation).",
     "experiment": "NAC vs TTC vsComplete Results",
     "model": "CLIP ViT-B/32 (cross_arch experiment also includes ViT-B/16 and RN50)",
     "attack": "PGD Linf, 10 steps, step size 1/255",

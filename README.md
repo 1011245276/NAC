@@ -29,7 +29,7 @@ Both use the sign-gradient (L∞-projected) update. Nesterov's O(1/k²) rate app
 
 ## Results
 
-All numbers below are from a single seed (seed 0). Table 1 uses batch size 64 except ImageNet-100, which uses batch size 32. A five-dataset multi-seed pilot is preserved under `results/multiseed_all/`, `results/multiseed_dtd/`, and `results/multiseed_imagenet/` (max std 1.16pp). For per-experiment raw outputs see `results/main_results.json` and `results/<experiment>/seed_0.log`.
+All numbers below are from a single seed (seed 0). Table 1 uses batch size 64 except ImageNet-100, which uses batch size 32 for seed 0 (seeds 1--2: 64). A five-dataset multi-seed pilot is preserved under `results/multiseed_all/`, `results/multiseed_dtd/`, and `results/multiseed_imagenet/` (max std 1.16pp). For per-experiment raw outputs see `results/main_results.json` and `results/<experiment>/seed_0.log`. **Paper-caliber numbers and log paths are indexed in `results_manifest.md`**; note that README Table 2 below is a legacy five-dataset scope (DTD excluded) and does not match the paper's six-dataset multi-attack table.
 
 ### Table 1: Main Results — PGD eps=1/255, ViT-B/32, 2-step defense
 
@@ -46,6 +46,8 @@ All numbers below are from a single seed (seed 0). Table 1 uses batch size 64 ex
 > Re-run 2026-09-09 with the current code (5 datasets bs=64, ImageNet-100 bs=32). Clean values drift slightly from the original June run (e.g. CIFAR-10 85.07 vs 84.89; Flowers-102 65.41 vs 62.73; DTD 40.53 vs 42.71) due to dataset-loading fixes, but the TTC-vs-NAC gain is stable.
 
 ### Table 2: Multi-Attack Strength — 5-dataset avg, 2-step defense
+
+> **Legacy scope note (2026-12-29):** this table excludes DTD and predates the paper's final six-dataset caliber. The paper reports the six-dataset values (eps=2/255: TTC 26.2 vs NAC 35.4; eps=4/255: TTC 5.49 vs NAC 12.07); see `results_manifest.md` for the exact log paths behind each cell.
 
 Datasets: CIFAR-10, CIFAR-100, STL-10, Flowers-102, ImageNet-100. (DTD excluded: low accuracy at eps=4 introduces disproportionate variance.)
 
